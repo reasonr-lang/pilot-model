@@ -1,0 +1,7 @@
+# contexts/Booking/courses/office.course.rr
+# The courses of the office's staff (plan 0045 of reasonr-compiler): their
+# lessons are the pilot's own tests, taken in the Office app.
+
+## The first day of a dispatcher in the office
+course "Dispatcher" (admin)
+  "Taking an order by phone"

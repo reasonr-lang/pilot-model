@@ -6,10 +6,15 @@ let r1 = new Ride.Id
 let r2 = new Ride.Id
 let economyCard = Pricing.RateCard.Id("economy")
 
+@lesson("Taking an order by phone")
 test "An operator books a ride: the route and the fare are prepared"
   given
     [economyCard].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
   when
+    ## A rider calls: open Book a ride in the menu. Enter the rider's name
+    ## and phone, where to pick them up and where to go as they say it (the
+    ## map finds the address), the class and a note for the driver, then
+    ## press Book. The route and the fare are worked out for you.
     [r1].Book(
       riderName: "Emma Wilson",
       riderPhone: "+15125550123",
