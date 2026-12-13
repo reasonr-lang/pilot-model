@@ -9,3 +9,7 @@ demo "Releases"
     text: "Sign-in through the portal: phone codes for riders and drivers, invitations for the staff.",
   ).as(deploy)
   clock(+1d)
+  [Release.Id("0.7.5")].Publish(
+    text: "The first release made by one command: every repository's release checked against the others' before any tag, then tagged and published on one approval. Environments are described once and deployed with Ansible and Docker Compose (reasonr-deploy), and a new project gets a staging environment. Tests marked as lessons are taken by trainees in the real apps, with a hint at each step. The web runtime's core no longer depends on the browser, ready for the phone. The office shows the version it runs and what is new in it.",
+  ).as(deploy)
+  clock(+1d)
