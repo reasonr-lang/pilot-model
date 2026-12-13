@@ -1,0 +1,82 @@
+# contexts/Releases/model/release.rr
+
+## The deployment: it publishes the release it rolled out
+role deploy
+
+value ReleaseRow
+  releaseId Release.Id
+  version string
+  publishedAt timestamp
+
+value ReleaseEvent
+  name string
+  text string
+  at timestamp
+
+value ReleaseDetails
+  version string
+  notes string
+  publishedAt timestamp
+
+## A release of the software: its version, the key, and what is new in it.
+## The deployment publishes it after each rollout; a rollout of the same
+## version again, or the notes edited, keeps the release and its date.
+aggregate Release
+  id string
+  version string
+  notes string
+  publishedAt timestamp
+
+  index byPublishedAt(desc(publishedAt))
+
+  ## Publish a release that was rolled out: its id is its version
+  @title("Publish")
+  @mcp("Record a release that was rolled out: its notes, the release's id being its version")
+  command(deploy, admin) Publish(text string)
+    if [id]
+      edited(newNotes: text.trim())
+      return
+    published(number: string(id), text: text.trim(), at: now)
+
+  @title("Published {number}")
+  event published(number string, text string, at timestamp)
+    version = number
+    notes = text
+    publishedAt = at
+
+  @title("Notes edited")
+  event edited(newNotes string)
+    notes = newNotes
+
+  @title("No such release")
+  error notFound
+
+  ## The releases, newest first
+  @mcp("The releases of the software, newest first")
+  query Releases(pageReq PageRequest) page<ReleaseRow>
+    return [Release]
+      .sort(desc(publishedAt))
+      .page(pageReq)
+      .select(ReleaseRow(releaseId: id, version: version, publishedAt: publishedAt))
+
+  ## The release the company runs now: the newest
+  @mcp("The version the company runs now and what is new in it")
+  query Current() list<ReleaseDetails>
+    return [Release]
+      .sort(desc(publishedAt))
+      .limit(1)
+      .select(ReleaseDetails(version: version, notes: notes, publishedAt: publishedAt))
+
+  ## What happened to a release
+  @mcp("What happened to a release: published, its notes edited")
+  query History(releaseId Release.Id, pageReq PageRequest) page<ReleaseEvent>
+    return history(releaseId, pageReq)
+
+  ## A release's version and notes
+  @mcp("A release's version and what is new in it")
+  query Details(releaseId Release.Id) ReleaseDetails
+    let r = [releaseId]
+    if r == none
+      notFound()
+      return
+    return ReleaseDetails(version: r.version, notes: r.notes, publishedAt: r.publishedAt)

@@ -1,0 +1,20 @@
+# contexts/Releases/screens/office.rr
+
+## The version the company runs and what is new in it; the earlier releases
+@title("Version and what's new")
+screen WhatsNew
+  List(Release.Current, label: "Now")
+    version
+    publishedAt
+    notes
+  Table(Release.Releases, onOpen: ReleaseCard)
+    Columns
+      version
+      publishedAt
+
+@title("Release")
+screen ReleaseCard(releaseId Release.Id)
+  Card(Release.Details)
+    version
+    publishedAt
+    notes

@@ -90,4 +90,5 @@ app(Auth.User, Organization.Employee, admin) Office
       Cities
       VehicleClasses
       ClassGroups
+    WhatsNew
     MyProfile

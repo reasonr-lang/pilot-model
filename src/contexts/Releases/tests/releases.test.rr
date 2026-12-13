@@ -1,0 +1,47 @@
+# contexts/Releases/tests/releases.test.rr
+# The deployment publishes each release it rolls out; the staff read the
+# version they run and what is new.
+
+let v074 = Release.Id("0.7.4")
+let v075 = Release.Id("0.7.5")
+
+test "The newest release published is the version the company runs"
+  given
+    [v074].Publish(text: "Sign-in through the portal.").as(deploy)
+    clock(+3d)
+    [v075].Publish(text: "Releases by one command; what's new in the office.").as(deploy)
+  when
+    Release.Current().as(admin)
+  then
+    contains(version: "0.7.5", notes: "Releases by one command; what's new in the office.")
+    excludes(version: "0.7.4")
+
+test "The staff list the releases, newest first, and open one"
+  given
+    [v074].Publish(text: "Sign-in through the portal.").as(deploy)
+    clock(+3d)
+    [v075].Publish(text: "Releases by one command.").as(deploy)
+  when
+    Release.Releases().as(admin)
+  then
+    contains(releaseId: v075, version: "0.7.5")
+    contains(releaseId: v074, version: "0.7.4")
+    Release.Details(releaseId: v074).as(admin).matches(version: "0.7.4", notes: "Sign-in through the portal.")
+    Release.History(releaseId: v075).as(admin).contains(text: "Published 0.7.5")
+
+test "A rollout of the same version again edits its notes and keeps its date"
+  given
+    [v075].Publish(text: "First notes").as(deploy)
+    clock(+1h)
+    [v075].Publish(text: "Edited notes").as(deploy)
+  when
+    Release.Details(releaseId: v075).as(admin)
+  then
+    matches(version: "0.7.5", notes: "Edited notes")
+    Release.History(releaseId: v075).as(admin).contains(text: "Notes edited")
+
+test "An unknown release is not found"
+  when
+    Release.Details(releaseId: v074).as(admin)
+  then
+    error(notFound())

@@ -1,0 +1,11 @@
+# contexts/Releases/demo/releases.demo.rr
+# Demo data (RFC §27.5): the releases the company ran, as the release tool
+# publishes them (reasonr-release finish adds each new one here).
+# reasonrd demo load "Releases" --tenant demo --config engine.yaml
+
+demo "Releases"
+  clock(-2d)
+  [Release.Id("0.7.4")].Publish(
+    text: "Sign-in through the portal: phone codes for riders and drivers, invitations for the staff.",
+  ).as(deploy)
+  clock(+1d)
