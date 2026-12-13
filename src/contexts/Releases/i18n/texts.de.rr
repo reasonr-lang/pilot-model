@@ -1,0 +1,19 @@
+# contexts/Releases/i18n/texts.de.rr
+# The German translation (RFC §22.11): the texts the apps show.
+
+texts de
+  Releases.Release.Publish "Veröffentlichen"
+  Releases.Release.Publish.text "Neuigkeiten"
+  Releases.Release.edited "Neuigkeiten bearbeitet"
+  Releases.Release.notFound "Diese Version gibt es nicht"
+  Releases.Release.published "Version {number} veröffentlicht"
+  Releases.ReleaseEvent.at "Zeit"
+  Releases.ReleaseEvent.text "Ereignis"
+  Releases.ReleaseCard "Version"
+  Releases.ReleaseDetails.notes "Neuigkeiten"
+  Releases.ReleaseDetails.publishedAt "Veröffentlicht"
+  Releases.ReleaseDetails.version "Version"
+  Releases.ReleaseRow.publishedAt "Veröffentlicht"
+  Releases.ReleaseRow.version "Version"
+  Releases.WhatsNew "Version und Neuigkeiten"
+  Releases.WhatsNew:Release.Current "Jetzt"

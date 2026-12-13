@@ -1,0 +1,5 @@
+# contexts/Releases
+# The releases of the software the company runs (plan 0043 of
+# reasonr-compiler, R8): a release's version and its notes, written by the
+# release tool and by the deployment after each rollout, so the staff see
+# what changed.
