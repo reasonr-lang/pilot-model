@@ -1,0 +1,50 @@
+# contexts/Organization/tests/training.test.rr
+# The training of the office's staff (plan 0045 of reasonr-compiler): the
+# lessons' runner records each dispatcher's attempts in the Training
+# module; the manager sees who is ready.
+
+let trainedDispatcher = new Training.Trainee.Id
+let trainingAttempt = new Training.Attempt.Id
+
+test "The manager sees a dispatcher's progress in the lessons"
+  given
+    [Training.Course.Id("Dispatcher")].Publish(forRoleName: "admin", titles: ["Taking an order by phone"]).as(trainer)
+    [trainedDispatcher].Join(traineeName: "Ann Lee", teamName: "North Lamar").as(trainer)
+    [trainingAttempt].Record(
+      who: trainedDispatcher,
+      courseName: "Dispatcher",
+      lessonTitle: "Taking an order by phone",
+      isExam: false,
+      hasPassed: true,
+      mistakeCount: 1,
+    ).as(trainer)
+  when
+    Training.Trainee.Team(ofTeam: "North Lamar").as(trainingAdmin)
+  then
+    contains(traineeId: trainedDispatcher, name: "Ann Lee", passedCount: 1)
+    Training.Course.Lessons(courseId: Training.Course.Id("Dispatcher")).as(trainingAdmin).matches(
+      lessons: ["Taking an order by phone"],
+    )
+
+test "The manager opens a trainee's attempts and the courses"
+  given
+    [Training.Course.Id("Dispatcher")].Publish(forRoleName: "admin", titles: ["Taking an order by phone"]).as(trainer)
+    [trainedDispatcher].Join(traineeName: "Ann Lee", teamName: "North Lamar").as(trainer)
+    [trainingAttempt].Record(
+      who: trainedDispatcher,
+      courseName: "Dispatcher",
+      lessonTitle: "Taking an order by phone",
+      isExam: false,
+      hasPassed: false,
+      mistakeCount: 2,
+    ).as(trainer)
+  when
+    Training.Course.Courses().as(trainingAdmin)
+  then
+    contains(name: "Dispatcher", lessonCount: 1)
+    Training.Trainee.Card(traineeId: trainedDispatcher).as(trainingAdmin).matches(name: "Ann Lee", passedCount: 0)
+    Training.Attempt.Attempts(traineeId: trainedDispatcher).as(trainingAdmin).contains(
+      attemptId: trainingAttempt,
+      passed: false,
+      mistakes: 2,
+    )

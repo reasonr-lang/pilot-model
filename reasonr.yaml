@@ -9,7 +9,10 @@ platform:
 # pilot's geometry, pilot-geo: the native modules Earth (distances and
 # bearings) and H3 (the grid for positions and nearby search), whose Go code
 # the platform image links. reasonr mod download puts them into the module
-# cache (reasonr.lock).
+# cache (reasonr.lock). The training of the staff and the drivers
+# (reasonr-training, plan 0045 of reasonr-compiler): the courses of the
+# pilot's lessons, the trainees, their attempts.
 requires:
   github.com/tycheg/reasonr-auth: v0.7.5
   github.com/tycheg/pilot-geo: v0.7.5
+  github.com/tycheg/reasonr-training: v0.7.6

@@ -21,6 +21,7 @@ texts de
   Office:MenuGroup#2 "Fahrer und Flotte"
   Office:MenuGroup#3 "Callcenter"
   Office:MenuGroup#4 "Nachrichten"
+  Office:MenuGroup#10 "Schulung"
   Office:MenuGroup#5 "Fahrerabrechnung"
   Office:MenuGroup#6 "Preise und Zahlungen"
   Office:MenuGroup#7 "Preise"
