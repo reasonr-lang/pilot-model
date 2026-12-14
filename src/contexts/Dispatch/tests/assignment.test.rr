@@ -2,6 +2,7 @@
 # A dispatcher assigns a unit: the driver confirms, a job ahead is reminded
 # and lost unconfirmed, a job late is overdue.
 
+@lesson("Assigning a car")
 test "A dispatcher assigns an available unit"
   given
     [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
@@ -36,6 +37,13 @@ test "A dispatcher assigns an available unit"
       vehicleClass: "economy",
     ).as(admin)
   when
+    ## A ride waits for a car: open the Dispatch board, choose the job and
+    ## press Assign, then choose an available unit near the pickup. Its
+    ## driver is asked to confirm the ride.
+    ## [de] Eine Fahrt wartet auf ein Auto: Öffnen Sie die
+    ## Dispositionstafel, wählen Sie den Auftrag, drücken Sie „Zuweisen“ und
+    ## wählen Sie eine freie Einheit nahe dem Abholort. Ihr Fahrer wird
+    ## gebeten, die Fahrt zu bestätigen.
     [emmaJob].Assign(unitId: mariaUnit).as(admin)
   then
     Job.Details(jobId: emmaJob).as(admin).matches(status: assigned, unit: "101 Maria Lopez")
