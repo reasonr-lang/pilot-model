@@ -1,0 +1,9 @@
+# primitives/location.rr
+
+## The device's position: the command's inputs (atLat and atLon), which the
+## device fills from its location as it moves and reports while the
+## primitive is shown — a phone in the background too, the driver's shift;
+## the user can also enter them and report at once
+primitive LocationReport
+  binds(command)
+  children(inputs)

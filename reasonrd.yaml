@@ -1,5 +1,6 @@
 # The pilot's reasonrd for the checks without the platform image (make
-# tools, CI): the stateless engine in memory, the web driver and bundle, and
+# tools, CI): the stateless engine in memory, the web driver and bundle, the
+# mobile driver (the Rider and Driver apps on a phone), and
 # the pilot's native modules (pilot-geo), which the standard reasonrd does
 # not link:
 #
@@ -12,4 +13,5 @@ plugins:
   - github.com/tycheg/reasonr-stateless/src v0.7.6
   - github.com/tycheg/reasonr-web/bundle/src v0.7.6
   - github.com/tycheg/reasonr-web/driver/src v0.7.6
+  - github.com/tycheg/reasonr-mobile/driver v0.7.6
   - github.com/tycheg/pilot-geo/native v0.7.6

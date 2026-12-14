@@ -21,7 +21,7 @@ screen Duty
     Actions
       Button(Unit.GoAvailable, label: "Go on duty", visible: enlisted && state == offline)
       Button(Unit.GoOffline, label: "Go off duty", visible: state == available && offer == none)
-      Edit(Unit.Locate, label: "Set my position", visible: state != offline)
+      LocationReport(Unit.Locate, label: "My position", visible: state != offline)
       Button([offer].Accept, label: "Take the ride", visible: offer != none)
       Button([offer].Decline, label: "Decline", visible: offer != none)
       Button([upcoming].Confirm, label: "Confirm the ride", visible: upcoming != none)
