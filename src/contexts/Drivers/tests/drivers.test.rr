@@ -24,6 +24,7 @@ test "Before applying, a driver sees an empty profile"
   then
     matches(status: none, licenseReview: missing, idReview: missing)
 
+@lesson("Sending your documents")
 test "A driver sends the license and the ID with their photos"
   given
     [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
@@ -34,6 +35,9 @@ test "A driver sends the license and the ID with their photos"
       licensePhoto: licensePhoto,
     ).as(d1)
   when
+    ## Your license is sent: in My profile press Send my ID, choose the
+    ## kind of ID, enter its number and the date it expires, take a photo
+    ## of it and send it. The office reviews both documents.
     [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "s7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
   then
     Driver.Me().as(d1).matches(licenseReview: pending, idReview: pending)

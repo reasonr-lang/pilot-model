@@ -13,6 +13,7 @@ let economyRate = Pricing.RateCard.Id("economy")
 let liamRide = new Booking.Ride.Id
 let liamJob = Job.Id(liamRide)
 
+@lesson("Your first shift")
 test "An approved driver goes on duty and off it"
   given
     [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
@@ -38,6 +39,8 @@ test "An approved driver goes on duty and off it"
     ).as(maria)
     [maria].Approve(withCallSign: "101", atBase: lamar).as(admin)
   when
+    ## The office approved you with a call sign and a base: open Shift and
+    ## press Go on duty. Dispatch sees your car and offers you rides.
     [mariaUnit].GoAvailable().as(maria)
   then
     Unit.MyShift().as(maria).matches(callSign: "101", name: "Maria Lopez", enlisted: true, state: available)
@@ -197,6 +200,7 @@ test "The robot offers the job to a unit for 31 seconds"
     )
     notification(offerArrived(jobId: emmaJob), to: mariaUnit)
 
+@lesson("Your first ride")
 test "The driver takes the offer"
   given
     [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
@@ -232,6 +236,8 @@ test "The driver takes the offer"
       vehicleClass: "economy",
     ).as(admin)
   when
+    ## A ride is offered to you: Shift shows its pickup, its dropoff, its
+    ## fare and the seconds left. Press Take the ride before they run out.
     [emmaJob].Accept().as(maria)
   then
     Job.Details(jobId: emmaJob).as(admin).matches(status: confirmed, unit: "101 Maria Lopez")
