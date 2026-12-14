@@ -15,6 +15,11 @@ test "An operator books a ride: the route and the fare are prepared"
     ## and phone, where to pick them up and where to go as they say it (the
     ## map finds the address), the class and a note for the driver, then
     ## press Book. The route and the fare are worked out for you.
+    ## [de] Ein Fahrgast ruft an: Öffnen Sie im Menü „Fahrt buchen“. Geben
+    ## Sie den Namen und die Telefonnummer des Fahrgasts ein, wo er abgeholt
+    ## werden möchte und wohin es gehen soll (die Karte findet die
+    ## Adresse), die Klasse und eine Notiz für den Fahrer, dann drücken Sie
+    ## „Buchen“. Route und Fahrpreis werden für Sie berechnet.
     [r1].Book(
       riderName: "Emma Wilson",
       riderPhone: "+15125550123",

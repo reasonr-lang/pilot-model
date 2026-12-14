@@ -41,6 +41,9 @@ test "An approved driver goes on duty and off it"
   when
     ## The office approved you with a call sign and a base: open Shift and
     ## press Go on duty. Dispatch sees your car and offers you rides.
+    ## [de] Das Büro hat Sie mit Rufzeichen und Standort freigegeben:
+    ## Öffnen Sie „Schicht“ und drücken Sie „Dienst beginnen“. Die
+    ## Disposition sieht Ihr Auto und bietet Ihnen Fahrten an.
     [mariaUnit].GoAvailable().as(maria)
   then
     Unit.MyShift().as(maria).matches(callSign: "101", name: "Maria Lopez", enlisted: true, state: available)
@@ -238,6 +241,9 @@ test "The driver takes the offer"
   when
     ## A ride is offered to you: Shift shows its pickup, its dropoff, its
     ## fare and the seconds left. Press Take the ride before they run out.
+    ## [de] Ihnen wird eine Fahrt angeboten: „Schicht“ zeigt Abholort,
+    ## Ziel, Fahrpreis und die verbleibenden Sekunden. Drücken Sie „Fahrt
+    ## übernehmen“, bevor sie ablaufen.
     [emmaJob].Accept().as(maria)
   then
     Job.Details(jobId: emmaJob).as(admin).matches(status: confirmed, unit: "101 Maria Lopez")
