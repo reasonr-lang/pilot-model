@@ -13,3 +13,7 @@ demo "Releases"
     text: "The first release made by one command: every repository's release checked against the others' before any tag, then tagged and published on one approval. Environments are described once and deployed with Ansible and Docker Compose (reasonr-deploy), and a new project gets a staging environment. Tests marked as lessons are taken by trainees in the real apps, with a hint at each step. The web runtime's core no longer depends on the browser, ready for the phone. The office shows the version it runs and what is new in it.",
   ).as(deploy)
   clock(+1d)
+  [Release.Id("0.7.6")].Publish(
+    text: "Apps on phones and a training module. `@tycheg/reasonr-mobile` runs a ReasonR app on Android and iOS with React Native, with the standard catalog in `@tycheg/reasonr-std-mobile`, and the engine checks the apps marked for phones against the mobile build. `reasonr-training` adds courses, trainees and attempts to a product: the lessons' runner records each attempt, and a team's manager sees the progress. The pilot's office has the Training menu, and its staging keeps the drivers' documents on RustFS. The release is the first made from the release repository's workflow; the npm packages are published by their repositories with provenance, without a token. 0.7.5 also brought the engine's files on S3-compatible stores, which its notes did not mention.",
+  ).as(deploy)
+  clock(+1d)
