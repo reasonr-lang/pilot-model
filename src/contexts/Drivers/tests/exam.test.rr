@@ -33,9 +33,30 @@ test "A driver passes the driver's exam: the lessons without hints and the quest
       titles: ["Sending your documents", "Your first shift", "Your first ride"],
     ).as(trainer)
     [examDriver].Join(traineeName: "Maria Lopez", teamName: "North Lamar").as(trainer)
-    [documentsExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Sending your documents", isExam: true, hasPassed: true, mistakeCount: 0).as(trainer)
-    [shiftExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Your first shift", isExam: true, hasPassed: true, mistakeCount: 0).as(trainer)
-    [rideExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Your first ride", isExam: true, hasPassed: true, mistakeCount: 1).as(trainer)
+    [documentsExam].Record(
+      who: examDriver,
+      courseName: "Driver",
+      lessonTitle: "Sending your documents",
+      isExam: true,
+      hasPassed: true,
+      mistakeCount: 0,
+    ).as(trainer)
+    [shiftExam].Record(
+      who: examDriver,
+      courseName: "Driver",
+      lessonTitle: "Your first shift",
+      isExam: true,
+      hasPassed: true,
+      mistakeCount: 0,
+    ).as(trainer)
+    [rideExam].Record(
+      who: examDriver,
+      courseName: "Driver",
+      lessonTitle: "Your first ride",
+      isExam: true,
+      hasPassed: true,
+      mistakeCount: 1,
+    ).as(trainer)
     [Training.Exam.Id("Driver")].Publish(items: driverQuestions, mark: 80).as(trainer)
     [driverSitting].Start(examName: Training.Exam.Id("Driver")).as(examDriver)
     [driverSitting].Answer(number: 1, choice: 2).as(examDriver)
@@ -44,5 +65,9 @@ test "A driver passes the driver's exam: the lessons without hints and the quest
     [driverSitting].Finish().as(examDriver)
   then
     Training.Sitting.Mine(sittingId: driverSitting).as(examDriver).matches(right: 2, total: 2, passed: true)
-    Training.Trainee.Team(ofTeam: "North Lamar").as(trainingAdmin).contains(traineeId: examDriver, passedCount: 3, examCount: 1)
+    Training.Trainee.Team(ofTeam: "North Lamar").as(trainingAdmin).contains(
+      traineeId: examDriver,
+      passedCount: 3,
+      examCount: 1,
+    )
     Training.Trainee.Card(traineeId: examDriver).as(trainingAdmin).matches(exams: ["Driver"])
