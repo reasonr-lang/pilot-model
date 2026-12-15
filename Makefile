@@ -8,10 +8,12 @@ REASONR ?= v0.7.6
 
 .PHONY: check modules tools
 
+# TEST_ARGS: the pipeline's, e.g. --affected --base origin/main in a pull
+# request (reasonr-deploy's ci/model.sh).
 check: modules
 	reasonr fmt --check src
 	reasonr check
-	reasonrd test src
+	reasonrd test $(TEST_ARGS) src
 
 # The modules of reasonr.yaml (auth, pilot-geo) into the module cache.
 modules:

@@ -1,0 +1,10 @@
+# contexts/Drivers/courses/driver.course.rr
+# The drivers' course (plan 0045 of reasonr-compiler): their lessons are
+# the pilot's own tests, taken in the Driver app on the phone; its exam
+# asks them again without the hints and the questions the model makes.
+
+## A new driver's first days: the documents, the shift, the first ride
+course "Driver" (Drivers.Driver)
+  "Sending your documents"
+  "Your first shift"
+  "Your first ride"

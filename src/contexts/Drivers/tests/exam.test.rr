@@ -1,0 +1,48 @@
+# contexts/Drivers/tests/exam.test.rr
+# The driver's exam (plan 0045 of reasonr-compiler, T2): the lessons'
+# runner records the course's lessons taken without their hints as exam
+# attempts and publishes the questions the model makes; the driver
+# answers them, and passes.
+
+let examDriver = new Training.Trainee.Id
+let driverSitting = new Training.Sitting.Id
+let documentsExam = new Training.Attempt.Id
+let shiftExam = new Training.Attempt.Id
+let rideExam = new Training.Attempt.Id
+
+# Two of the questions reasonr training questions makes of the pilot.
+let driverQuestions = [
+  Training.ExamQuestion(
+    text: "A job is offered. Can “The driver takes the offer: the job is theirs, confirmed” be done?",
+    choices: ["No: it is refused in this state", "Yes"],
+    answer: 1,
+    from: "Dispatch.Job.Accept",
+  ),
+  Training.ExamQuestion(
+    text: "A job is scheduled. Can “The driver lets the offer go: the robot looks for another unit” be done?",
+    choices: ["No: it is refused in this state", "Yes"],
+    answer: 0,
+    from: "Dispatch.Job.Decline",
+  ),
+]
+
+test "A driver passes the driver's exam: the lessons without hints and the questions"
+  given
+    [Training.Course.Id("Driver")].Publish(
+      forRoleName: "Drivers.Driver",
+      titles: ["Sending your documents", "Your first shift", "Your first ride"],
+    ).as(trainer)
+    [examDriver].Join(traineeName: "Maria Lopez", teamName: "North Lamar").as(trainer)
+    [documentsExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Sending your documents", isExam: true, hasPassed: true, mistakeCount: 0).as(trainer)
+    [shiftExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Your first shift", isExam: true, hasPassed: true, mistakeCount: 0).as(trainer)
+    [rideExam].Record(who: examDriver, courseName: "Driver", lessonTitle: "Your first ride", isExam: true, hasPassed: true, mistakeCount: 1).as(trainer)
+    [Training.Exam.Id("Driver")].Publish(items: driverQuestions, mark: 80).as(trainer)
+    [driverSitting].Start(examName: Training.Exam.Id("Driver")).as(examDriver)
+    [driverSitting].Answer(number: 1, choice: 2).as(examDriver)
+    [driverSitting].Answer(number: 2, choice: 1).as(examDriver)
+  when
+    [driverSitting].Finish().as(examDriver)
+  then
+    Training.Sitting.Mine(sittingId: driverSitting).as(examDriver).matches(right: 2, total: 2, passed: true)
+    Training.Trainee.Team(ofTeam: "North Lamar").as(trainingAdmin).contains(traineeId: examDriver, passedCount: 3, examCount: 1)
+    Training.Trainee.Card(traineeId: examDriver).as(trainingAdmin).matches(exams: ["Driver"])
