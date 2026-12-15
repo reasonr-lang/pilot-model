@@ -2,7 +2,7 @@
 # The driver's app (mobile web): the profile with the application and the
 # documents, then the shift and the current job step by step.
 
-@title("Fareline Driver") @language(en) @platforms(web)
+@title("Fareline Driver") @language(en) @platforms(web, mobile)
 app(Auth.User, Drivers.Driver) Driver
   default(Billing.PassOffer.Id, EntityPicker(search: Billing.PassOffer.Find(text: text), label: name))
   Menu

@@ -3,7 +3,7 @@
 # ride sheet, the rides, and the account's sections — the profile, payment,
 # saved places, notifications, help and calls.
 
-@title("Fareline") @language(en) @platforms(web)
+@title("Fareline") @language(en) @platforms(web, mobile)
 app(Auth.User, Riders.Rider) Rider
   default(set<Booking.Extra>, MultiSelect)
   Menu
