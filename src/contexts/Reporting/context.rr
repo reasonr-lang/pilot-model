@@ -1,3 +1,4 @@
 # contexts/Reporting
-# Two counters kept in the unit of work at O(1): rides by day and class,
-# and a driver's day. Reports read rows. Stages T3 to T6.
+# The office's reports: queries over the events of the rides' lines and the
+# drivers (plan 0047 of reasonr-compiler), in the user's zone; the rides
+# report, a projection. Stages T3 to T6.
