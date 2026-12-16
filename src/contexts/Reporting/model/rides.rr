@@ -121,13 +121,14 @@ aggregate RideLine
     assigned(driverName: driverName)
     report()
 
-  ## Completed by a driver of a base
+  ## Completed by a driver of a base: the event carries the class, as the
+  ## reports group by it
   command complete(amount decimal, at timestamp, baseId Base.Id?, driverName string)
-    completed(amount: amount, at: at, baseId: baseId, driverName: driverName)
+    completed(amount: amount, at: at, baseId: baseId, driverName: driverName, inClass: classCode)
     report()
 
   command cancel(at timestamp)
-    cancelled(at: at)
+    cancelled(at: at, inClass: classCode)
     report()
 
   ## The card paid the fare
@@ -193,14 +194,14 @@ aggregate RideLine
     outcome = RideOutcome.assigned
     driver = driverName
 
-  event completed(amount decimal, at timestamp, baseId Base.Id?, driverName string)
+  event completed(amount decimal, at timestamp, baseId Base.Id?, driverName string, inClass string = "")
     outcome = RideOutcome.completed
     fare = amount
     closedAt = at
     base = baseId
     driver = driverName
 
-  event cancelled(at timestamp)
+  event cancelled(at timestamp, inClass string = "")
     outcome = RideOutcome.cancelled
     closedAt = at
 
@@ -209,6 +210,74 @@ aggregate RideLine
 
   event refundedBy(amount decimal)
     refunded = refunded + amount
+
+  ## The rides by day and class between two days in the user's zone, the
+  ## last day first (the last 30 days by default): booked, completed,
+  ## cancelled and the revenue of the completed ones
+  @mcp("The rides by day and class between two days in the user's zone, the last day first (the last 30 days by default)")
+  @was(RideDay.Days)
+  query(Staff, admin) Days(period Period?, pageReq PageRequest, z zone = callerZone) page<RideDayRow>
+    let p = period ?? Period(from: now.dateIn(z).addDays(-30), to: now.dateIn(z))
+    return [RideLine.events]
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z))
+      .group(day: at.dateIn(z), classCode: inClass ?? "")
+      .sort(desc(day), desc(classCode))
+      .page(pageReq)
+      .select(RideDayRow(
+        day: day,
+        classCode: classCode,
+        booked: count(if: event == "booked"),
+        completed: count(if: event == "completed"),
+        cancelled: count(if: event == "cancelled"),
+        revenue: sum(amount, if: event == "completed"),
+      ))
+
+  ## Every day and class of a period, for a download
+  @mcp(hidden)
+  query(Staff, admin) Export(period Period?, z zone = callerZone) stream<RideDayRow>
+    let p = period ?? Period(from: now.dateIn(z).addDays(-365), to: now.dateIn(z))
+    return [RideLine.events]
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z))
+      .group(day: at.dateIn(z), classCode: inClass ?? "")
+      .select(RideDayRow(
+        day: day,
+        classCode: classCode,
+        booked: count(if: event == "booked"),
+        completed: count(if: event == "completed"),
+        cancelled: count(if: event == "cancelled"),
+        revenue: sum(amount, if: event == "completed"),
+      ))
+
+  ## The booking funnel of a period: the rides booked, given a driver and
+  ## completed (the last 30 days by default)
+  @mcp("The booking funnel of a period: the rides booked, given a driver and completed (the last 30 days by default)")
+  query(Staff, admin) Funnel(period Period?, z zone = callerZone) list<StageRow>
+    let p = period ?? Period(from: now.dateIn(z).addDays(-30), to: now.dateIn(z))
+    return [RideLine.events]
+      .where(committedAt >= p.from.at(time"00:00", z) && committedAt < p.to.addDays(1).at(time"00:00", z) && event in ["booked", "assigned", "completed"])
+      .group(stage: event)
+      .sort(desc(countDistinct(id)))
+      .limit(10)
+      .select(StageRow(stage: stage, rides: countDistinct(id)))
+
+  ## The completed rides of the last two weeks by day and class, for the
+  ## office's dashboard: read from the rollup at once
+  @mcp("The completed rides of the last two weeks by day and class, for the dashboard")
+  @was(RideDay.Recent)
+  query(Staff, admin) Recent() list<RideDayRow>
+    return [RidesByDay]
+      .where(day >= today.addDays(-13))
+      .group(day: day, classCode: classCode)
+      .sort(day, classCode)
+      .limit(100)
+      .select(RideDayRow(
+        day: day,
+        classCode: classCode,
+        booked: 0,
+        completed: sum(rides),
+        cancelled: 0,
+        revenue: sum(revenue),
+      ))
 
 ## The office's rides report (RFC §16): a row per ride with data of
 ## Booking, Dispatch and Payments, searched by the day it was booked, the

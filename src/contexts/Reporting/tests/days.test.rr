@@ -59,7 +59,7 @@ test "A driver's day: rides by payment, fares, the commission and the earnings"
   when
     [blJob].Complete().as(blMaria)
   then
-    DriverDay.Days().as(admin).contains(
+    Driver.Days().as(admin).contains(
       day: today,
       driverName: "Maria Lopez",
       callSign: "101",
@@ -128,7 +128,7 @@ test "Earnings in the driver app: the last seven days and each day"
     [blJob].PickUp().as(blMaria)
     [blJob].Complete().as(blMaria)
   when
-    DriverDay.MyWeek().as(blMaria)
+    Driver.MyWeek().as(blMaria)
   then
     matches(rides: 2, fares: 35.96, commission: 6.43, passes: 0, earned: 21.53)
 
@@ -188,7 +188,7 @@ test "A driver's days, newest first"
     [blJob].PickUp().as(blMaria)
     [blJob].Complete().as(blMaria)
   when
-    DriverDay.MyDays().as(blMaria)
+    Driver.MyDays().as(blMaria)
   then
     contains(day: today, rides: 2, cash: 1, card: 1, earned: 21.53)
 
@@ -236,7 +236,7 @@ test "A work pass counts on the driver's day"
   when
     [blJob].Complete().as(blMaria)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", passes: 15.00, commission: 1.40, earned: -1.40)
+    Driver.Days().as(admin).contains(callSign: "101", passes: 15.00, commission: 1.40, earned: -1.40)
 
 test "Cash deposited and paid out at a desk counts on the driver's day"
   given
@@ -281,7 +281,7 @@ test "Cash deposited and paid out at a desk counts on the driver's day"
   when
     [Billing.CashDesk.Id(b1)].Payout(driverId: blAccount, amount: 20.00, categoryId: blCashOut).as(e1)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", deposits: 60.00, payouts: 20.00)
+    Driver.Days().as(admin).contains(callSign: "101", deposits: 60.00, payouts: 20.00)
 
 test "Top-ups count on the driver's day"
   given
@@ -316,7 +316,7 @@ test "Top-ups count on the driver's day"
   when
     [blTopUp].Charge(topUpAmount: 40.00).as(blMaria)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", topUps: 40.00)
+    Driver.Days().as(admin).contains(callSign: "101", topUps: 40.00)
 
 test "Minutes on duty count when the driver goes off duty"
   given
@@ -350,7 +350,55 @@ test "Minutes on duty count when the driver goes off duty"
   when
     [blUnit].GoOffline().as(blMaria)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", minutes: 90)
+    Driver.Days().as(admin).contains(callSign: "101", minutes: 90)
+
+test "Utilization: the minutes on a job and on duty"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blRide2].Book(
+      riderName: "Emma Wilson",
+      riderPhone: "+15125550123",
+      pickupAddress: "Capitol",
+      dropoffAddress: "Congress Ave",
+      vehicleClass: "economy",
+    ).as(admin)
+    [blJob2].Assign(unitId: blUnit).as(admin)
+    [blJob2].Confirm().as(blMaria)
+    clock(+20m)
+    [blJob2].Arrive().as(blMaria)
+    [blJob2].PickUp().as(blMaria)
+    [blJob2].Complete().as(blMaria)
+    clock(+40m)
+  when
+    [blUnit].GoOffline().as(blMaria)
+  then
+    Driver.Utilization().as(admin).contains(callSign: "101", driverName: "Maria Lopez", busy: 20, onDuty: 60)
 
 test "An offer declined counts on the driver's day"
   given
@@ -391,7 +439,7 @@ test "An offer declined counts on the driver's day"
   when
     [blJob].Decline().as(blMaria)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", declined: 1, lapsed: 0)
+    Driver.Days().as(admin).contains(callSign: "101", declined: 1, lapsed: 0)
 
 test "An offer let lapse counts on the driver's day"
   given
@@ -432,7 +480,7 @@ test "An offer let lapse counts on the driver's day"
   when
     clock(+31s)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", lapsed: 1)
+    Driver.Days().as(admin).contains(callSign: "101", lapsed: 1)
 
 test "A job not confirmed in time counts on the driver's day"
   given
@@ -473,7 +521,7 @@ test "A job not confirmed in time counts on the driver's day"
   when
     clock(+31s)
   then
-    DriverDay.Days().as(admin).contains(callSign: "101", unconfirmed: 1)
+    Driver.Days().as(admin).contains(callSign: "101", unconfirmed: 1)
 
 test "New drivers: their base, rides and the last ride"
   given
@@ -579,7 +627,7 @@ test "The rides report: a business account's ride with the route, the fare, the 
       accountName: "Acme Corp",
       pay: "account",
     )
-    DriverDay.Days().as(admin).contains(callSign: "101", account: 1, fares: 25.16, commission: 5.03, earned: 20.13)
+    Driver.Days().as(admin).contains(callSign: "101", account: 1, fares: 25.16, commission: 5.03, earned: 20.13)
 
 test "A ride with a driver is assigned in the report"
   given

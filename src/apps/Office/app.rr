@@ -46,9 +46,11 @@ app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
     Rides
     Riders
     MenuGroup(label: "Reports")
+      ReportDashboard
       RideDayReport
       ReportedRides
       DriverReport
+      DriverUtilization
       NewDrivers
     MenuGroup(label: "Drivers and fleet")
       Drivers

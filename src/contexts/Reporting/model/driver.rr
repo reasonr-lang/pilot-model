@@ -20,6 +20,9 @@ actor Driver
   approvedAt timestamp
   rides int
   lastRideAt timestamp?
+  lastMoneyAt timestamp?
+  lastDispatchAt timestamp?
+  busySince timestamp?
 
   index byApprovedAt(desc(approvedAt))
 
@@ -30,104 +33,11 @@ actor Driver
   command moveTo(atBase Base.Id?)
     moved(atBase: atBase)
 
-  ## A completed ride: on the ride's line with the driver and the base
+  ## A completed ride: on the ride's line with the driver and the base;
+  ## the event carries what the driver's reports read
   command rideDone(rideId RideLine.Id, at timestamp, fare decimal, pay string, wasAhead bool)
     [rideId]?.complete(amount: fare, at: at, baseId: base, driverName: callSign + " " + name)
-    let t = Tally(
-      rides: 1,
-      ahead: 0,
-      cash: 0,
-      card: 0,
-      account: 0,
-      fares: fare,
-      commission: 0,
-      passes: 0,
-      topUps: 0,
-      deposits: 0,
-      payouts: 0,
-      earned: 0,
-      declined: 0,
-      lapsed: 0,
-      unconfirmed: 0,
-      minutes: 0,
-    )
-    if wasAhead
-      t = Tally(
-        rides: 1,
-        ahead: 1,
-        cash: 0,
-        card: 0,
-        account: 0,
-        fares: fare,
-        commission: 0,
-        passes: 0,
-        topUps: 0,
-        deposits: 0,
-        payouts: 0,
-        earned: 0,
-        declined: 0,
-        lapsed: 0,
-        unconfirmed: 0,
-        minutes: 0,
-      )
-    let paid = Tally(
-      rides: t.rides,
-      ahead: t.ahead,
-      cash: 1,
-      card: 0,
-      account: 0,
-      fares: fare,
-      commission: 0,
-      passes: 0,
-      topUps: 0,
-      deposits: 0,
-      payouts: 0,
-      earned: 0,
-      declined: 0,
-      lapsed: 0,
-      unconfirmed: 0,
-      minutes: 0,
-    )
-    if pay == "card"
-      paid = Tally(
-        rides: t.rides,
-        ahead: t.ahead,
-        cash: 0,
-        card: 1,
-        account: 0,
-        fares: fare,
-        commission: 0,
-        passes: 0,
-        topUps: 0,
-        deposits: 0,
-        payouts: 0,
-        earned: 0,
-        declined: 0,
-        lapsed: 0,
-        unconfirmed: 0,
-        minutes: 0,
-      )
-    if pay == "account"
-      paid = Tally(
-        rides: t.rides,
-        ahead: t.ahead,
-        cash: 0,
-        card: 0,
-        account: 1,
-        fares: fare,
-        commission: 0,
-        passes: 0,
-        topUps: 0,
-        deposits: 0,
-        payouts: 0,
-        earned: 0,
-        declined: 0,
-        lapsed: 0,
-        unconfirmed: 0,
-        minutes: 0,
-      )
-    rode(at: at)
-    tally(day: at.date, t: paid)
+    rode(at: at, fare: fare, pay: pay, wasAhead: wasAhead, sign: callSign, named: name, atBase: base)
 
   ## Money on the driver's ledger: a ride's earnings and commission, a pass,
   ## a top-up, a deposit, a payout
@@ -140,61 +50,44 @@ actor Driver
     deposits decimal,
     payouts decimal,
   )
-    tally(
-      day: at.date,
-      t: Tally(
-        rides: 0,
-        ahead: 0,
-        cash: 0,
-        card: 0,
-        account: 0,
-        fares: 0,
-        commission: commission,
-        passes: passes,
-        topUps: topUps,
-        deposits: deposits,
-        payouts: payouts,
-        earned: earned,
-        declined: 0,
-        lapsed: 0,
-        unconfirmed: 0,
-        minutes: 0,
-      ),
+    moneyMoved(
+      at: at,
+      commission: commission,
+      earned: earned,
+      passes: passes,
+      topUps: topUps,
+      deposits: deposits,
+      payouts: payouts,
+      sign: callSign,
+      named: name,
+      atBase: base,
     )
 
   ## Dispatch: an offer declined or let lapse, a job not confirmed, time on
   ## duty
-  command dispatch(day date, declined int, lapsed int, unconfirmed int, minutes int)
-    tally(
-      day: day,
-      t: Tally(
-        rides: 0,
-        ahead: 0,
-        cash: 0,
-        card: 0,
-        account: 0,
-        fares: 0,
-        commission: 0,
-        passes: 0,
-        topUps: 0,
-        deposits: 0,
-        payouts: 0,
-        earned: 0,
-        declined: declined,
-        lapsed: lapsed,
-        unconfirmed: unconfirmed,
-        minutes: minutes,
-      ),
+  command dispatch(at timestamp, declined int, lapsed int, unconfirmed int, minutes int)
+    dispatched(
+      at: at,
+      declined: declined,
+      lapsed: lapsed,
+      unconfirmed: unconfirmed,
+      minutes: minutes,
+      sign: callSign,
+      named: name,
+      atBase: base,
     )
 
-  command tally(day date, t Tally)
-    [DriverDay.Id(DriverPeriod(driver: id, day: day))].count(
-      driverId: id,
-      onDay: day,
-      named: name,
-      sign: callSign,
-      t: t,
-    )
+  ## Dispatch gave the driver a job: their time on a ride starts
+  command busy(at timestamp)
+    becameBusy(at: at)
+
+  ## The job is over: the minutes on it count towards the driver's
+  ## utilization
+  command free(at timestamp)
+    let since = busySince
+    if since == none
+      return
+    freed(at: at, minutes: int(((at - since).seconds + 59) / 60), sign: callSign, named: name, atBase: base)
 
   event recorded(named string, sign string, atBase Base.Id?, at timestamp)
     name = named
@@ -205,9 +98,49 @@ actor Driver
   event moved(atBase Base.Id?)
     base = atBase
 
-  event rode(at timestamp)
+  event rode(
+    at timestamp,
+    fare decimal = 0,
+    pay string = "",
+    wasAhead bool = false,
+    sign string = "",
+    named string = "",
+    atBase Base.Id? = none,
+  )
     rides = rides + 1
     lastRideAt = at
+
+  event moneyMoved(
+    at timestamp,
+    commission decimal,
+    earned decimal,
+    passes decimal,
+    topUps decimal,
+    deposits decimal,
+    payouts decimal,
+    sign string,
+    named string,
+    atBase Base.Id?,
+  )
+    lastMoneyAt = at
+
+  event dispatched(
+    at timestamp,
+    declined int,
+    lapsed int,
+    unconfirmed int,
+    minutes int,
+    sign string,
+    named string,
+    atBase Base.Id?,
+  )
+    lastDispatchAt = at
+
+  event becameBusy(at timestamp)
+    busySince = at
+
+  event freed(at timestamp, minutes int, sign string, named string, atBase Base.Id?)
+    busySince = none
 
   ## The drivers approved between two days, newest first: their base, rides
   ## and last ride
@@ -245,3 +178,175 @@ actor Driver
 
   query baseNameOf(driverId Driver.Id) BaseName
     return Base.nameOf(baseId: [driverId]?.base)
+
+  ## The drivers by day between two days in the user's zone, the last day
+  ## first (the last week by default): rides by kind and their fares, the
+  ## commission, passes, top-ups, cash in and out, what they earned, offers
+  ## declined and let lapse, jobs not confirmed, minutes on duty
+  @mcp("The drivers by day between two days in the user's zone, the last day first (the last week by default)")
+  @was(DriverDay.Days)
+  query(Staff, admin) Days(period Period?, pageReq PageRequest, z zone = callerZone) page<DriverRow>
+    let p = period ?? Period(from: now.dateIn(z).addDays(-6), to: now.dateIn(z))
+    return [Driver.events]
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in ["rode", "moneyMoved", "dispatched"])
+      .group(day: at.dateIn(z), callSign: sign ?? "", driverName: named ?? "")
+      .sort(desc(day), callSign)
+      .page(pageReq)
+      .select(DriverRow(
+        day: day,
+        driverName: driverName,
+        callSign: callSign,
+        rides: count(if: event == "rode"),
+        ahead: count(if: event == "rode" && wasAhead == true),
+        cash: count(if: event == "rode" && pay != "card" && pay != "account"),
+        card: count(if: event == "rode" && pay == "card"),
+        account: count(if: event == "rode" && pay == "account"),
+        fares: sum(fare),
+        commission: sum(commission),
+        passes: sum(passes),
+        topUps: sum(topUps),
+        deposits: sum(deposits),
+        payouts: sum(payouts),
+        earned: sum(earned),
+        declined: sum(declined),
+        lapsed: sum(lapsed),
+        unconfirmed: sum(unconfirmed),
+        minutes: sum(minutes, if: event == "dispatched"),
+      ))
+
+  ## The drivers' utilization in a period (the last week by default): the
+  ## minutes on a job over the minutes on duty, by driver
+  @mcp("The drivers' utilization in a period: the minutes on a job over the minutes on duty, by driver")
+  query(Staff, admin) Utilization(period Period?, pageReq PageRequest, z zone = callerZone) page<UtilizationRow>
+    let p = period ?? Period(from: now.dateIn(z).addDays(-6), to: now.dateIn(z))
+    return [Driver.events]
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in ["freed", "dispatched"])
+      .group(callSign: sign ?? "", driverName: named ?? "")
+      .sort(callSign)
+      .page(pageReq)
+      .select(UtilizationRow(
+        callSign: callSign,
+        driverName: driverName,
+        busy: sum(minutes, if: event == "freed"),
+        onDuty: sum(minutes, if: event == "dispatched"),
+      ))
+
+  ## My last seven days and their total, for the driver app
+  @mcp("My last seven days and their total, for the driver app")
+  query(Driver) MyWeek(z zone = callerZone) Week
+    let from = now.dateIn(z).addDays(-6).at(time"00:00", z)
+    let total = [Driver.events]
+      .where(id == me && at != none && at >= from && event in ["rode", "moneyMoved", "dispatched"])
+      .select(Week(
+        rides: count(if: event == "rode"),
+        fares: sum(fare),
+        commission: sum(commission),
+        passes: sum(passes),
+        earned: sum(earned),
+        minutes: sum(minutes, if: event == "dispatched"),
+        days: [],
+      ))
+    let days = [Driver.events]
+      .where(id == me && at != none && at >= from && event in ["rode", "moneyMoved", "dispatched"])
+      .group(day: at.dateIn(z), callSign: sign ?? "", driverName: named ?? "")
+      .sort(desc(day))
+      .limit(7)
+      .select(DriverRow(
+        day: day,
+        driverName: driverName,
+        callSign: callSign,
+        rides: count(if: event == "rode"),
+        ahead: count(if: event == "rode" && wasAhead == true),
+        cash: count(if: event == "rode" && pay != "card" && pay != "account"),
+        card: count(if: event == "rode" && pay == "card"),
+        account: count(if: event == "rode" && pay == "account"),
+        fares: sum(fare),
+        commission: sum(commission),
+        passes: sum(passes),
+        topUps: sum(topUps),
+        deposits: sum(deposits),
+        payouts: sum(payouts),
+        earned: sum(earned),
+        declined: sum(declined),
+        lapsed: sum(lapsed),
+        unconfirmed: sum(unconfirmed),
+        minutes: sum(minutes, if: event == "dispatched"),
+      ))
+    return Week(
+      rides: total.rides,
+      fares: total.fares,
+      commission: total.commission,
+      passes: total.passes,
+      earned: total.earned,
+      minutes: total.minutes,
+      days: days,
+    )
+
+  ## My days, newest first
+  @mcp("My days, newest first")
+  query(Driver) MyDays(pageReq PageRequest, z zone = callerZone) page<DriverRow>
+    return [Driver.events]
+      .where(id == me && at != none && event in ["rode", "moneyMoved", "dispatched"])
+      .group(day: at.dateIn(z), callSign: sign ?? "", driverName: named ?? "")
+      .sort(desc(day))
+      .page(pageReq)
+      .select(DriverRow(
+        day: day,
+        driverName: driverName,
+        callSign: callSign,
+        rides: count(if: event == "rode"),
+        ahead: count(if: event == "rode" && wasAhead == true),
+        cash: count(if: event == "rode" && pay != "card" && pay != "account"),
+        card: count(if: event == "rode" && pay == "card"),
+        account: count(if: event == "rode" && pay == "account"),
+        fares: sum(fare),
+        commission: sum(commission),
+        passes: sum(passes),
+        topUps: sum(topUps),
+        deposits: sum(deposits),
+        payouts: sum(payouts),
+        earned: sum(earned),
+        declined: sum(declined),
+        lapsed: sum(lapsed),
+        unconfirmed: sum(unconfirmed),
+        minutes: sum(minutes, if: event == "dispatched"),
+      ))
+
+## A driver's day as a report shows it
+value DriverRow
+  day date
+  driverName string
+  callSign string
+  rides int
+  ahead int
+  cash int
+  card int
+  account int
+  fares decimal
+  commission decimal
+  passes decimal
+  topUps decimal
+  deposits decimal
+  payouts decimal
+  earned decimal
+  declined int
+  lapsed int
+  unconfirmed int
+  minutes int
+
+## A driver's minutes on a job and on duty in a period
+value UtilizationRow
+  callSign string
+  driverName string
+  busy int
+  onDuty int
+
+## A driver's last seven days, for the driver app
+value Week
+  rides int
+  fares decimal
+  commission decimal
+  passes decimal
+  earned decimal
+  minutes int
+  days list<DriverRow>

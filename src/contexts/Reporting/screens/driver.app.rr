@@ -3,14 +3,14 @@
 ## The driver's earnings: the last seven days and each day
 @title("Earnings")
 screen Earnings
-  Card(DriverDay.MyWeek, live: true)
+  Card(Driver.MyWeek, live: true)
     rides
     fares
     commission
     passes
     earned
     minutes(label: "Minutes on duty")
-  Table(DriverDay.MyDays, live: true)
+  Table(Driver.MyDays, live: true)
     Columns
       day
       rides
