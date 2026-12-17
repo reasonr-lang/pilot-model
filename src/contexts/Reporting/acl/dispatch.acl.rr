@@ -1,19 +1,26 @@
 # contexts/Reporting/acl/dispatch.acl.rr
-# Offers a driver declined or let lapse, jobs not confirmed, time on duty:
-# the legacy robot's report; the driver of a ride's line.
+# Offers a driver declined or let lapse, jobs not confirmed, time on duty
+# and on a job: the legacy robot's report and the drivers' utilization; the
+# driver of a ride's line.
 
 acl Dispatch
   on Dispatch.Job.assigned
     [RideLine.Id(id)]?.assign(driverName: unitCallSign + " " + unitName)
 
   on Dispatch.Job.offerDeclined
-    [Driver.Id(by)].dispatch(day: today, declined: 1, lapsed: 0, unconfirmed: 0, minutes: 0)
+    [Driver.Id(by)].dispatch(at: now, declined: 1, lapsed: 0, unconfirmed: 0, minutes: 0)
 
   on Dispatch.Job.offerTimedOut
-    [Driver.Id(of)].dispatch(day: today, declined: 0, lapsed: 1, unconfirmed: 0, minutes: 0)
+    [Driver.Id(of)].dispatch(at: now, declined: 0, lapsed: 1, unconfirmed: 0, minutes: 0)
 
   on Dispatch.Job.unassigned
-    [Driver.Id(by)].dispatch(day: today, declined: 0, lapsed: 0, unconfirmed: 1, minutes: 0)
+    [Driver.Id(by)].dispatch(at: now, declined: 0, lapsed: 0, unconfirmed: 1, minutes: 0)
+
+  on Dispatch.Unit.tookJob
+    [Driver.Id(id)].busy(at: now)
+
+  on Dispatch.Unit.released
+    [Driver.Id(id)].free(at: at)
 
   on Dispatch.Unit.wentOffline
-    [Driver.Id(id)].dispatch(day: today, declined: 0, lapsed: 0, unconfirmed: 0, minutes: minutes)
+    [Driver.Id(id)].dispatch(at: now, declined: 0, lapsed: 0, unconfirmed: 0, minutes: minutes)

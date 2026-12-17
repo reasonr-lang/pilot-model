@@ -1,5 +1,6 @@
 # contexts/Reporting/tests/reporting.test.rr
-# The counters of rides by day and class, kept as the rides go.
+# The rides by day and class: aggregate searches over the rides' events,
+# in the user's zone; the dashboard's rollup and the booking funnel.
 
 let countedRide = new Booking.Ride.Id
 let cancelledRide = new Booking.Ride.Id
@@ -53,7 +54,7 @@ test "Rides booked, completed and cancelled are counted by day and class"
   when
     [cancelledRide].Cancel(cancelReason: "The rider called back").as(admin)
   then
-    RideDay.Days().as(admin).contains(
+    RideLine.Days().as(admin).contains(
       day: today,
       classCode: "economy",
       booked: 2,
@@ -61,9 +62,12 @@ test "Rides booked, completed and cancelled are counted by day and class"
       cancelled: 1,
       revenue: 27.96,
     )
-    RideDay.Recent().as(admin).contains(day: today, booked: 2)
+    RideLine.Recent().as(admin).contains(classCode: "economy", completed: 1, revenue: 27.96)
+    RideLine.Funnel().as(admin).contains(stage: "booked", rides: 2)
+    RideLine.Funnel().as(admin).contains(stage: "assigned", rides: 1)
+    RideLine.Funnel().as(admin).contains(stage: "completed", rides: 1)
 
-test "Each day has its own counters"
+test "Each day has its own rows"
   given
     [economyRate].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
     [countedRide].Book(
@@ -83,6 +87,33 @@ test "Each day has its own counters"
       vehicleClass: "economy",
     ).as(admin)
   then
-    RideDay.Days().as(admin).contains(day: today, booked: 1)
-    RideDay.Days().as(admin).contains(day: today.addDays(-1), booked: 1)
-    RideDay.Days(fromDay: today).as(admin).excludes(day: today.addDays(-1))
+    RideLine.Days().as(admin).contains(day: today, booked: 1)
+    RideLine.Days().as(admin).contains(day: today.addDays(-1), booked: 1)
+    RideLine.Days(period: Period(from: today, to: today)).as(admin).excludes(day: today.addDays(-1))
+
+## Kiritimati is 14 hours ahead of UTC and Pago Pago 11 behind: a moment
+## is on different days there, whenever the test runs.
+test "A day is the user's: the same ride is on another day in Kiritimati than in Pago Pago"
+  given
+    [economyRate].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  when
+    [countedRide].Book(
+      riderName: "Emma Wilson",
+      riderPhone: "+15125550123",
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+    ).as(admin)
+  then
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Kiritimati",
+    ).as(admin).contains(day: now.dateIn(zone"Pacific/Kiritimati"), booked: 1)
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Kiritimati",
+    ).as(admin).excludes(day: now.dateIn(zone"Pacific/Pago_Pago"))
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Pago_Pago",
+    ).as(admin).contains(day: now.dateIn(zone"Pacific/Pago_Pago"), booked: 1)

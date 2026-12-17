@@ -1,14 +1,19 @@
 # contexts/Reporting/screens/office.rr
 
-## The rides by day and class: booked, completed, cancelled and the
-## revenue of the completed ones
+## The rides by day and class in the user's zone: booked, completed,
+## cancelled and the revenue of the completed ones, as a chart, a pivot
+## table and rows, and the period's download
 @title("Rides by day")
 screen RideDayReport
-  Chart(RideDay.Recent, label: title, amount: booked)
-  Table(RideDay.Days)
+  LineChart(RideLine.Days, x: day, y: booked, y2: completed, y3: cancelled)
     Filters
-      fromDay
-      toDay
+      period(PeriodInput)
+  PivotTable(RideLine.Days, rows: day, columns: classCode, amount: revenue)
+    Filters
+      period(PeriodInput)
+  Table(RideLine.Days)
+    Filters
+      period(PeriodInput)
     Columns
       day
       classCode
@@ -16,16 +21,27 @@ screen RideDayReport
       completed
       cancelled
       revenue
+  ExportButton(RideLine.Export)
+    Filters
+      period(PeriodInput)
+
+## The office's dashboard: the completed rides of the last two weeks from
+## the rollup, and the booking funnel
+@title("Dashboard")
+screen ReportDashboard
+  BarChart(RideLine.Recent, x: day, y: completed, stacked: true)
+  Funnel(RideLine.Funnel, stage: stage, amount: rides)
+    Filters
+      period(PeriodInput)
 
 ## The drivers by day: rides by kind, fares, the commission, passes,
 ## top-ups, cash, what they earned, offers declined and let lapse, jobs not
 ## confirmed, minutes on duty
 @title("Drivers by day")
 screen DriverReport
-  Table(DriverDay.Days)
+  Table(Driver.Days)
     Filters
-      fromDay
-      toDay
+      period(PeriodInput)
     Columns
       day
       callSign
@@ -46,6 +62,21 @@ screen DriverReport
       lapsed
       unconfirmed
       minutes
+
+## The drivers' utilization: the minutes on a job and on duty
+@title("Drivers' utilization")
+screen DriverUtilization
+  BarChart(Driver.Utilization, x: callSign, y: busy, y2: onDuty)
+    Filters
+      period(PeriodInput)
+  Table(Driver.Utilization)
+    Filters
+      period(PeriodInput)
+    Columns
+      callSign
+      driverName
+      busy
+      onDuty
 
 ## The drivers approved in a period: their base, rides and last ride
 @title("New drivers")

@@ -1,10 +1,9 @@
 # contexts/Reporting/acl/booking.acl.rr
-# The rides of Booking counted by day and class and by driver, in the unit
-# of work of each step; the ride's line of the report.
+# The rides of Booking on their lines of the report and their drivers: the
+# events the reports search.
 
 acl Booking
   on Booking.Ride.booked
-    [RideDay.Id(DayClass(day: at.date, classCode: inClass))].countBooked(onDay: at.date, inClass: inClass)
     let business BusinessAccount.Id? = none
     if accountId != none
       business = BusinessAccount.Id(accountId)
@@ -23,11 +22,6 @@ acl Booking
     )
 
   on Booking.Ride.rideCompleted
-    [RideDay.Id(DayClass(day: at.date, classCode: inClass))].countCompleted(
-      onDay: at.date,
-      inClass: inClass,
-      amount: amount,
-    )
     if byDriver != none
       [Driver.Id(byDriver)].rideDone(
         rideId: RideLine.Id(id),
@@ -40,5 +34,4 @@ acl Booking
       [RideLine.Id(id)]?.complete(amount: amount, at: at, baseId: none, driverName: "")
 
   on Booking.Ride.cancelled
-    [RideDay.Id(DayClass(day: at.date, classCode: inClass))].countCancelled(onDay: at.date, inClass: inClass)
     [RideLine.Id(id)]?.cancel(at: at)

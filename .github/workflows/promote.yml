@@ -7,7 +7,7 @@ name: promote
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-rc.*"] # not a release candidate's
 
 jobs:
   promote:
