@@ -91,10 +91,11 @@ test "Each day has its own rows"
     RideLine.Days().as(admin).contains(day: today.addDays(-1), booked: 1)
     RideLine.Days(period: Period(from: today, to: today)).as(admin).excludes(day: today.addDays(-1))
 
-test "A day is the user's: a ride booked at 3:30 in UTC is the evening before in Chicago"
+## Kiritimati is 14 hours ahead of UTC and Pago Pago 11 behind: a moment
+## is on different days there, whenever the test runs.
+test "A day is the user's: the same ride is on another day in Kiritimati than in Pago Pago"
   given
     [economyRate].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
-    clock(+210m)
   when
     [countedRide].Book(
       riderName: "Emma Wilson",
@@ -104,5 +105,6 @@ test "A day is the user's: a ride booked at 3:30 in UTC is the evening before in
       vehicleClass: "economy",
     ).as(admin)
   then
-    RideLine.Days(period: Period(from: today.addDays(-1), to: today), z: zone"America/Chicago").as(admin).contains(day: today.addDays(-1), booked: 1)
-    RideLine.Days(period: Period(from: today.addDays(-1), to: today), z: zone"UTC").as(admin).contains(day: today, booked: 1)
+    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Kiritimati").as(admin).contains(day: now.dateIn(zone"Pacific/Kiritimati"), booked: 1)
+    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Kiritimati").as(admin).excludes(day: now.dateIn(zone"Pacific/Pago_Pago"))
+    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Pago_Pago").as(admin).contains(day: now.dateIn(zone"Pacific/Pago_Pago"), booked: 1)
