@@ -12,9 +12,9 @@ on:
 jobs:
   promote:
     if: vars.PROMOTE == 'true'
-    uses: tycheg/reasonr-deploy/.github/workflows/promote.yml@v0.7.8
+    uses: tycheg/reasonr-deploy/.github/workflows/promote.yml@v0.7.9
     with:
-      deploy-ref: v0.7.8
+      deploy-ref: v0.7.9
       platform: https://github.com/tycheg/pilot-platform
       pin: MODEL
       version: ${{ github.ref_name }}
