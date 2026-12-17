@@ -105,6 +105,15 @@ test "A day is the user's: the same ride is on another day in Kiritimati than in
       vehicleClass: "economy",
     ).as(admin)
   then
-    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Kiritimati").as(admin).contains(day: now.dateIn(zone"Pacific/Kiritimati"), booked: 1)
-    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Kiritimati").as(admin).excludes(day: now.dateIn(zone"Pacific/Pago_Pago"))
-    RideLine.Days(period: Period(from: today.addDays(-1), to: today.addDays(1)), z: zone"Pacific/Pago_Pago").as(admin).contains(day: now.dateIn(zone"Pacific/Pago_Pago"), booked: 1)
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Kiritimati",
+    ).as(admin).contains(day: now.dateIn(zone"Pacific/Kiritimati"), booked: 1)
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Kiritimati",
+    ).as(admin).excludes(day: now.dateIn(zone"Pacific/Pago_Pago"))
+    RideLine.Days(
+      period: Period(from: today.addDays(-1), to: today.addDays(1)),
+      z: zone"Pacific/Pago_Pago",
+    ).as(admin).contains(day: now.dateIn(zone"Pacific/Pago_Pago"), booked: 1)

@@ -214,8 +214,8 @@ aggregate RideLine
   ## The rides by day and class between two days in the user's zone, the
   ## last day first (the last 30 days by default): booked, completed,
   ## cancelled and the revenue of the completed ones
-  @mcp("The rides by day and class between two days in the user's zone, the last day first (the last 30 days by default)")
   @was(RideDay.Days)
+  @mcp("The rides by day and class between two days in the user's zone, the last day first (the last 30 days by default)")
   query(Staff, admin) Days(period Period?, pageReq PageRequest, z zone = callerZone) page<RideDayRow>
     let p = period ?? Period(from: now.dateIn(z).addDays(-30), to: now.dateIn(z))
     return [RideLine.events]
@@ -254,7 +254,11 @@ aggregate RideLine
   query(Staff, admin) Funnel(period Period?, z zone = callerZone) list<StageRow>
     let p = period ?? Period(from: now.dateIn(z).addDays(-30), to: now.dateIn(z))
     return [RideLine.events]
-      .where(committedAt >= p.from.at(time"00:00", z) && committedAt < p.to.addDays(1).at(time"00:00", z) && event in ["booked", "assigned", "completed"])
+      .where(committedAt >= p.from.at(time"00:00", z) && committedAt < p.to.addDays(1).at(time"00:00", z) && event in [
+        "booked",
+        "assigned",
+        "completed",
+      ])
       .group(stage: event)
       .sort(desc(countDistinct(id)))
       .limit(10)
@@ -262,8 +266,8 @@ aggregate RideLine
 
   ## The completed rides of the last two weeks by day and class, for the
   ## office's dashboard: read from the rollup at once
-  @mcp("The completed rides of the last two weeks by day and class, for the dashboard")
   @was(RideDay.Recent)
+  @mcp("The completed rides of the last two weeks by day and class, for the dashboard")
   query(Staff, admin) Recent() list<RideDayRow>
     return [RidesByDay]
       .where(day >= today.addDays(-13))

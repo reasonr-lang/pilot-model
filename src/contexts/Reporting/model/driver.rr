@@ -183,12 +183,16 @@ actor Driver
   ## first (the last week by default): rides by kind and their fares, the
   ## commission, passes, top-ups, cash in and out, what they earned, offers
   ## declined and let lapse, jobs not confirmed, minutes on duty
-  @mcp("The drivers by day between two days in the user's zone, the last day first (the last week by default)")
   @was(DriverDay.Days)
+  @mcp("The drivers by day between two days in the user's zone, the last day first (the last week by default)")
   query(Staff, admin) Days(period Period?, pageReq PageRequest, z zone = callerZone) page<DriverRow>
     let p = period ?? Period(from: now.dateIn(z).addDays(-6), to: now.dateIn(z))
     return [Driver.events]
-      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in ["rode", "moneyMoved", "dispatched"])
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in [
+        "rode",
+        "moneyMoved",
+        "dispatched",
+      ])
       .group(day: at.dateIn(z), callSign: sign ?? "", driverName: named ?? "")
       .sort(desc(day), callSign)
       .page(pageReq)
@@ -220,7 +224,10 @@ actor Driver
   query(Staff, admin) Utilization(period Period?, pageReq PageRequest, z zone = callerZone) page<UtilizationRow>
     let p = period ?? Period(from: now.dateIn(z).addDays(-6), to: now.dateIn(z))
     return [Driver.events]
-      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in ["freed", "dispatched"])
+      .where(at != none && at >= p.from.at(time"00:00", z) && at < p.to.addDays(1).at(time"00:00", z) && event in [
+        "freed",
+        "dispatched",
+      ])
       .group(callSign: sign ?? "", driverName: named ?? "")
       .sort(callSign)
       .page(pageReq)
