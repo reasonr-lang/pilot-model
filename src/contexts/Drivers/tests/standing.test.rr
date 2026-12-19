@@ -455,6 +455,48 @@ test "A role by base does not act on another base's driver"
   then
     error(forbidden())
 
+test "An employee who is also an admin acts on any base's driver"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [b2].Open(
+      baseName: "South Congress",
+      baseCity: "austin",
+      baseAddress: "2400 S Congress Ave",
+      basePoint: downtown,
+    ).as(admin)
+    [james].Apply(driverName: "James Carter", driverPhone: "+15125550102").as(james)
+    [james].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(james)
+    [james].SubmitIdDocument(
+      idKind: IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(james)
+    [james].Approve(withCallSign: "102", atBase: congress).as(admin)
+    [northDesk].Define(
+      roleName: "North desk",
+      rolePermissions: [Drivers.Driver.Drivers, Drivers.Driver.Details, Drivers.Driver.Suspend],
+      roleScopes: [Drivers.BaseDrivers],
+    ).as(admin)
+    [northDesk].Reach(roleBases: [b1]).as(admin)
+    [e1].Enroll(employeeName: "Ava Brooks", withRoles: [northDesk]).as(admin)
+  when
+    [james].Suspend(reason: "A rider's complaint").as(e1, role: admin)
+  then
+    Driver.Details(driverId: james).as(admin).matches(status: suspended)
+
 test "A role that may not suspend does not"
   given
     [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
