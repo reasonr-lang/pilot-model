@@ -78,7 +78,6 @@ texts de
   Fleet.Vehicle.badPlate "{plate} ist kein Kennzeichen: zwei bis acht Buchstaben und Ziffern"
   Fleet.Vehicle.badVin "{vin} ist keine Fahrgestellnummer: 17 Buchstaben und Ziffern"
   Fleet.Vehicle.badYear "{year} ist kein Modelljahr: ab 1990"
-  Fleet.Vehicle.notAPhoto "Fotos anhängen: Bilddateien"
   Fleet.Vehicle.notArchived "Das Fahrzeug ist nicht archiviert"
   Fleet.Vehicle.notFound "Das Fahrzeug wurde nicht gefunden"
   Fleet.Vehicle.plateTaken "Ein Fahrzeug mit diesem Kennzeichen gibt es bereits"

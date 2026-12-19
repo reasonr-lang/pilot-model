@@ -25,14 +25,14 @@ value License
   number string
   state string
   expires date
-  photo file
+  @file(kind: image, max: 10MB) photo file
 
 ## An identity document: a passport or a state ID, with its photo
 value IdDocument
   kind IdKind
   number string
   expires date
-  photo file
+  @file(kind: image, max: 10MB) photo file
 
 value DriverRow
   driverId Driver.Id
@@ -147,7 +147,12 @@ actor Driver
   ## Send my driver's license with its photo for the office to review
   @title("Send the license {licenseNumber} of {licenseState}, valid to {licenseExpires}")
   @mcp("Send my driver's license with its photo for the office to review")
-  command(self) SubmitLicense(licenseNumber string, licenseState string, licenseExpires date, licensePhoto file)
+  command(self) SubmitLicense(
+    licenseNumber string,
+    licenseState string,
+    licenseExpires date,
+    @file(kind: image, max: 10MB) licensePhoto file,
+  )
     if ![id]
       notApplied()
       return
@@ -157,7 +162,6 @@ actor Driver
       badState(state: licenseState)
     if licenseExpires <= today
       expired()
-    checkPhoto(photo: licensePhoto)
     if hasErrors
       return
     licenseSubmitted(
@@ -172,7 +176,12 @@ actor Driver
   ## Send my passport or state ID with its photo for the office to review
   @title("Send the {idKind} {idNumber}, valid to {idExpires}")
   @mcp("Send my passport or state ID with its photo for the office to review")
-  command(self) SubmitIdDocument(idKind IdKind, idNumber string, idExpires date, idPhoto file)
+  command(self) SubmitIdDocument(
+    idKind IdKind,
+    idNumber string,
+    idExpires date,
+    @file(kind: image, max: 10MB) idPhoto file,
+  )
     if ![id]
       notApplied()
       return
@@ -180,18 +189,18 @@ actor Driver
       numberRequired()
     if idExpires <= today
       expired()
-    checkPhoto(photo: idPhoto)
     if hasErrors
       return
     idDocumentSubmitted(
       newIdDocument: IdDocument(kind: idKind, number: idNumber.trim().upper(), expires: idExpires, photo: idPhoto),
     )
 
-  command checkPhoto(photo file)
-    if !photo.media.startsWith("image/")
-      notAPhoto()
-    if photo.size > 10000000
-      photoTooLarge()
+  ## The person deleted the account (Auth): the phone, the documents and
+  ## their photos are forgotten — the photos sealed with the driver's key
+  ## in the file store read as none (framework plan 0049)
+  command forgetDriver()
+    forget(id)
+    forgotten()
 
   ## The license is the driver's and valid
   @when(applied, approved, suspended)
@@ -373,6 +382,9 @@ actor Driver
     idRejection = ""
     awaiting = true
 
+  @title("The account is deleted: the phone and the documents are forgotten")
+  event forgotten()
+
   @title("The license is accepted")
   event licenseAccepted()
     licenseReview = accepted
@@ -457,10 +469,6 @@ actor Driver
   error badState(state string)
   @title("The document has expired")
   error expired
-  @title("Attach a photo: an image file")
-  error notAPhoto
-  @title("The photo is over 10 MB")
-  error photoTooLarge
   @title("The document is reviewed already")
   error nothingToReview
   @title("The license and the ID come before the approval")

@@ -71,14 +71,25 @@ test "A license has a number, a state, a date ahead and a photo"
       licenseNumber: " ",
       licenseState: "Texas",
       licenseExpires: date"2020-01-01",
-      licensePhoto: file(name: "license.pdf", media: "application/pdf", size: 20000000),
+      licensePhoto: file(name: "license.jpg", media: "image/jpeg", size: 200000),
     ).as(d1)
   then
     error(numberRequired())
     error(badState(state: "Texas"))
     error(expired())
-    error(notAPhoto())
-    error(photoTooLarge())
+
+test "A license's photo is an image of at most 10 MB"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+  when
+    [d1].SubmitLicense(
+      licenseNumber: "12345678",
+      licenseState: "TX",
+      licenseExpires: date"2031-01-01",
+      licensePhoto: file(name: "license.pdf", media: "application/pdf", size: 20000000),
+    ).as(d1)
+  then
+    error(invalidArgument(path: "licensePhoto", rule: "limits"))
 
 test "An ID has a number and a date ahead"
   given

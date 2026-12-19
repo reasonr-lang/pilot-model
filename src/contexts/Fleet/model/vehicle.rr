@@ -56,7 +56,7 @@ aggregate Vehicle(Archivable<Staff>)
   year int
   vin string
   base Base.Id?
-  photos list<file>
+  @file(kind: image, max: 10MB) photos list<file>
   name string
   review VehicleReview
   rejection string
@@ -91,7 +91,7 @@ aggregate Vehicle(Archivable<Staff>)
     madeIn int,
     vehicleVin string,
     atBase Base.Id?,
-    vehiclePhotos list<file>,
+    @file(kind: image, max: 10MB) vehiclePhotos list<file>,
   )
     prepare
       let spec VehicleSpec = Vehicle.specOf(inClass: inClass, atBase: atBase)
@@ -130,7 +130,7 @@ aggregate Vehicle(Archivable<Staff>)
     madeIn int,
     vehicleVin string,
     atBase Base.Id?,
-    vehiclePhotos list<file>,
+    @file(kind: image, max: 10MB) vehiclePhotos list<file>,
   )
     prepare
       let spec VehicleSpec = Vehicle.specOf(inClass: inClass, atBase: atBase)
@@ -186,10 +186,6 @@ aggregate Vehicle(Archivable<Staff>)
       unknownClass()
     if !spec.baseKnown
       unknownBase()
-    for p in vehiclePhotos
-      if !p.media.startsWith("image/")
-        notAPhoto()
-        return
 
   ## The vehicle may take rides
   @when(pending)
@@ -285,8 +281,6 @@ aggregate Vehicle(Archivable<Staff>)
   error unknownClass
   @title("The base is not found or archived")
   error unknownBase
-  @title("Attach photos: image files")
-  error notAPhoto
   @title("Say why the vehicle is rejected")
   error reasonRequired
 

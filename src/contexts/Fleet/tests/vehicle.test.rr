@@ -39,7 +39,7 @@ test "A vehicle has a plate, a model, a color, a year, a VIN and parts in use"
       madeIn: 1975,
       vehicleVin: "123",
       atBase: lamarFleet,
-      vehiclePhotos: [file(name: "papers.pdf", media: "application/pdf", size: 1000)],
+      vehiclePhotos: [carPhoto],
     ).as(admin)
   then
     error(badPlate(plate: "A"))
@@ -49,7 +49,21 @@ test "A vehicle has a plate, a model, a color, a year, a VIN and parts in use"
     error(colorRequired())
     error(unknownClass())
     error(unknownBase())
-    error(notAPhoto())
+
+test "A vehicle's photos are images"
+  when
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "1HGCM82633A004352",
+      atBase: lamarFleet,
+      vehiclePhotos: [carPhoto, file(name: "papers.pdf", media: "application/pdf", size: 1000)],
+    ).as(admin)
+  then
+    error(invalidArgument(path: "vehiclePhotos[1]", rule: "limits"))
 
 test "Two vehicles do not share a plate"
   given
