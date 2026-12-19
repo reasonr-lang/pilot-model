@@ -51,6 +51,35 @@ test "A driver's vehicle picker offers the approved vehicles"
     contains(vehicleId: Vehicle.Id(car1), label: "ABC1234 Toyota Camry, white")
     excludes(vehicleId: Vehicle.Id(car2))
 
+test "The vehicle picker finds a vehicle by a word of its plate or of its name"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [car1].Approve().as(admin)
+    [car2].Add(
+      vehiclePlate: "XYZ9876",
+      vehicleModel: "Honda Accord",
+      vehicleColor: "black",
+      inClass: economy,
+      madeIn: 2021,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [car2].Approve().as(admin)
+  when
+    Driver.Vehicles(text: "camry abc").as(admin)
+  then
+    contains(vehicleId: Vehicle.Id(car1))
+    excludes(vehicleId: Vehicle.Id(car2))
+
 test "An unknown driver has no card"
   when
     Driver.Details(driverId: maria).as(admin)
