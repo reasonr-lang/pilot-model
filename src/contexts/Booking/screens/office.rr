@@ -90,3 +90,4 @@ screen RideCard(rideId Ride.Id)
   Timeline(Ride.History, live: true)
     text
     at
+    by

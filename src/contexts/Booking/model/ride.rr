@@ -63,6 +63,8 @@ value RideEvent
   text string
   at timestamp
   args map<string, string>
+  ## Who made the step: the rider, an employee, the dispatch, a timer
+  by string
 
 ## A ride from one address to another in a vehicle class: booked by an
 ## operator for a caller, by a rider in the rider app or by a member of a
