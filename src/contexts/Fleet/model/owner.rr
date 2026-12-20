@@ -10,9 +10,27 @@ value OwnerDetails
   ownerName string
   linked bool
 
+## The owner a code is for; none — no owner has it
+value OwnerFound
+  ownerId Owner.Id?
+
 ## A signed-in account, before it is an owner's
 actor Account
   id uuid
+
+  ## The signed-in partner claims the owner the office gave them the code of
+  @title("Claim the owner with the code")
+  @mcp("The signed-in partner claims the owner the office gave them the code of")
+  command(self) ClaimOwner(ownerCode string)
+    prepare
+      let found OwnerFound = Owner.withCode(ownerCode: ownerCode.trim())
+    if found.ownerId == none
+      wrongCode()
+      return
+    [found.ownerId].claim(accountId: id)
+
+  @title("The code is no owner's")
+  error wrongCode
 
 ## A partner who owns vehicles the fleet runs. The office adds them with a
 ## number of their own and a code it gives them; signed in, the partner
@@ -27,6 +45,9 @@ actor Owner
 
   @unique(accountTaken)
   index byAccount(account)
+
+  @unique(codeTaken)
+  index byCode(code)
 
   index byName(name)
 
@@ -43,17 +64,12 @@ actor Owner
       return
     added(ownerName: ownerName.trim(), ownerCode: ownerCode.trim())
 
-  ## The signed-in partner claims the owner with the office's code
-  @title("Claim the owner with the code")
-  @mcp("The signed-in partner claims the owner with the office's code")
-  command(Account) Claim(ownerCode string)
-    if ![id] || code != ownerCode.trim()
-      wrongCode()
-      return
+  ## An account claims the owner whose code it has
+  command claim(accountId Account.Id)
     if account != none
       claimed()
       return
-    linked(accountId: me)
+    linked(accountId: accountId)
 
   event added(ownerName string, ownerCode string)
     name = ownerName
@@ -66,8 +82,8 @@ actor Owner
   error nameRequired
   @title("The code is six characters or more")
   error shortCode
-  @title("The code is not the owner's")
-  error wrongCode
+  @title("Another owner has this code")
+  error codeTaken
   @title("The owner is claimed already")
   error claimed
   @title("The account is another owner's already")
@@ -94,6 +110,14 @@ actor Owner
       .sort(name)
       .limit(50)
       .select(OwnerRow(ownerId: id, name: name, linked: account != none))
+
+  ## The owner a code is for
+  query withCode(ownerCode string) OwnerFound
+    let found = [Owner]
+      .where(code == ownerCode)
+      .limit(1)
+      .select(OwnerFound(ownerId: id))
+    return found.first ?? OwnerFound(ownerId: none)
 
   ## The signed-in owner: their name
   @mcp("The signed-in owner: their name")
