@@ -1,0 +1,26 @@
+# Two tenants, two brands (make demo-themes): demo in Fareline's, lonestar
+# (its extension: Lone Star Cabs' own rules) in Lone Star's; the apps' web
+# manifests and the key browsers subscribe to Web Push with.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/brands" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+tenants:
+  default: {}
+  demo: { demo: true }
+  lonestar: { demo: true, extension: lonestar, theme: lonestar }
+ingress:
+  - type: http
+    listen: "0.0.0.0:8080"
+    ui:
+      theme: fareline
+      themes:
+        fareline: { primary: "#2f6fed", radius: 8, font: Inter }
+        lonestar: { primary: "#b3261e", background: "#faf6f0", radius: 2, font: Georgia, dark: { primary: "#c62f27" } }
+      push_key: BNr4zqbpmDQ0HMbVxnMrbBhGnuf-gsdy3IfrOLsHW_s_UfZMcA9qNgDcS5M0-Lk25iCZYz1kKGyzFQ9XvSxtn4w
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

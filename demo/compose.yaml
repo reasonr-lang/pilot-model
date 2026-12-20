@@ -1,0 +1,147 @@
+# The pilot's demos (README.md beside): everything in containers, so the
+# machine needs only Docker. The Makefile's demo-* targets drive it.
+#
+#   tools      the Go image with reasonr and reasonrd (built by make demo-tools
+#              into the volume bin) for one-off commands
+#   engine     reasonrd serve --test with $CONFIG on :8080, the second
+#   engine2    process on :8081 (another role, context or the same store)
+#   postgres, kafka, presidio, jaeger, prometheus, grafana, clickhouse: the
+#              dependencies, each started by the demos that need it
+name: fareline-demo
+
+x-tools: &tools
+  image: golang:1.27-bookworm
+  working_dir: /pilot
+  volumes:
+    - ..:/pilot
+    - ${FRAMEWORK:-./empty}:/framework:ro
+    - bin:/opt/reasonr
+    - go:/go
+    - cache:/root/.cache
+  environment:
+    PATH: /opt/reasonr:/usr/local/go/bin:/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    REASONR_FLAGS: ${REASONR_FLAGS:-}
+    FLAGS: ${FLAGS:-}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  tools:
+    <<: *tools
+    profiles: [tools]
+
+  engine:
+    <<: *tools
+    profiles: [engine]
+    command: reasonrd serve --test --config ${CONFIG:-demo/config/engine.yaml} --model src
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 90
+      start_period: 5s
+
+  engine2:
+    <<: *tools
+    profiles: [engine2]
+    command: reasonrd serve --test --config ${CONFIG2:-demo/config/engine2.yaml} --model src ${ROLES2:-}
+    ports: ["8081:8081"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 90
+      start_period: 5s
+
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: reasonr
+      POSTGRES_PASSWORD: reasonr
+      POSTGRES_DB: fareline
+    volumes:
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pg:/var/lib/postgresql
+    ports: ["55440:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "reasonr", "-d", "fareline"]
+      interval: 1s
+      timeout: 2s
+      retries: 60
+
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: [kafka]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 2s
+      timeout: 10s
+      retries: 60
+
+  presidio:
+    image: mcr.microsoft.com/presidio-analyzer:latest
+    profiles: [presidio]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:3000/health')\""]
+      interval: 2s
+      timeout: 3s
+      retries: 120
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    profiles: [jaeger]
+    ports: ["16686:16686"]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [monitoring]
+    command: ["--config.file=/etc/prometheus/prometheus.yaml", "--web.enable-lifecycle"]
+    volumes:
+      - ./monitoring/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./.out/monitoring:/etc/prometheus/generated:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:13.2.8
+    profiles: [monitoring]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+      - ./.out/monitoring/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.11
+    profiles: [clickhouse]
+    environment:
+      CLICKHOUSE_USER: reasonr
+      CLICKHOUSE_PASSWORD: reasonr
+      CLICKHOUSE_DB: fareline
+    volumes:
+      - ./clickhouse/dedup.xml:/etc/clickhouse-server/config.d/dedup.xml:ro
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "reasonr", "--password", "reasonr", "-q", "select 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  bin:
+  go:
+  cache:
+  pg:

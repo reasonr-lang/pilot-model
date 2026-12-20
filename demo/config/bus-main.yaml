@@ -1,0 +1,23 @@
+# Billing apart over the bus (make demo-context-bus): this process serves every
+# context but Billing, in its database; Billing's reactions reach the other
+# process through Kafka, and back.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/apart" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+bus: { type: kafka, brokers: ["kafka:9092"], topic: "fareline.{kind}.{type}", create_topics: { partitions: 1 } }
+tenants:
+  default: {}
+  demo: {}
+ingress:
+  - { type: http, listen: "0.0.0.0:8080" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main
+telemetry:
+  logs: { format: json, level: critical }
+contexts:
+  Billing: { serve: false, bus: true }

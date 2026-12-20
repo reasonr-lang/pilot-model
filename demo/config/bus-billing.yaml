@@ -1,0 +1,37 @@
+# Billing's own process and database (make demo-context-bus, :8081): the
+# other contexts' events come over Kafka.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/billing" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+bus: { type: kafka, brokers: ["kafka:9092"], topic: "fareline.{kind}.{type}", create_topics: { partitions: 1 } }
+tenants:
+  default: {}
+  demo: {}
+ingress:
+  - { type: http, listen: "0.0.0.0:8081" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main
+telemetry:
+  logs: { format: json, level: critical }
+contexts:
+  Auth: { serve: false, bus: true }
+  Booking: { serve: false, bus: true }
+  Corporate: { serve: false, bus: true }
+  Dispatch: { serve: false, bus: true }
+  Drivers: { serve: false, bus: true }
+  Fleet: { serve: false, bus: true }
+  Geo: { serve: false, bus: true }
+  Messaging: { serve: false, bus: true }
+  Organization: { serve: false, bus: true }
+  Payments: { serve: false, bus: true }
+  Pricing: { serve: false, bus: true }
+  Releases: { serve: false, bus: true }
+  Reporting: { serve: false, bus: true }
+  Riders: { serve: false, bus: true }
+  Telephony: { serve: false, bus: true }
+  Training: { serve: false, bus: true }

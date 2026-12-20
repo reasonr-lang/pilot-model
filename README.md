@@ -55,4 +55,6 @@ reasonrd test src
 reasonrd dev src
 ```
 
+**Demos.** `demo/` shows each stage of the framework's plans on the pilot with only Docker on the machine: `make demo-tools`, `make demo-up`, then `make demo-help` for the list ([demo/README.md](demo/README.md)).
+
 The other pilot parts read the model by version: a release of this repository is a tag `vX.Y.Z`, and `make deps` of [pilot-integrations](https://github.com/tycheg/pilot-integrations), [pilot-ui](https://github.com/tycheg/pilot-ui) and [pilot-platform](https://github.com/tycheg/pilot-platform) checks it out. `make check` runs what CI does: formatting, `reasonr check` and the acceptance tests on the engine of `reasonrd.yaml`.
