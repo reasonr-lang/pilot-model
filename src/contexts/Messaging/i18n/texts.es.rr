@@ -1,0 +1,22 @@
+# contexts/Messaging/i18n/texts.es.rr
+# The es translation (RFC §22.11): the texts the apps show.
+
+texts es
+  Messaging.Platform.android "Android"
+  Messaging.Platform.ios "iOS"
+  Messaging.Platform.web "Web"
+  Messaging.Rider.deviceForgotten "No más notificaciones"
+  Messaging.Rider.deviceSet "Notificaciones en un dispositivo {kind}"
+  Messaging.Rider.tokenRequired "Escriba el token del dispositivo"
+  Messaging.RiderDevice.platform "Plataforma"
+  Messaging.RiderDevice.registered "Registrado"
+  Messaging.RiderDevice.riderId "Id del pasajero"
+  Messaging.RiderDevice.since "Desde"
+  Messaging.RiderNotifications "Notificaciones"
+  Messaging.RiderNotifications:Rider.ForgetDevice "Dejar de notificar"
+  Messaging.RiderNotifications:Rider.MyDevice "Mi dispositivo"
+  Messaging.RiderNotifications:Rider.RegisterDevice "Recibir notificaciones en este dispositivo"
+  Messaging.RiderNotifications:platform "Plataforma"
+  Messaging.RiderNotifications:registered "Registrado"
+  Messaging.RiderNotifications:since "Desde"
+  Messaging.RiderNotifications:token "Token"
