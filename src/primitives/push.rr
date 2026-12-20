@@ -1,7 +1,0 @@
-# primitives/push.rr
-
-## The device's push token: the browser's push subscription with the
-## company's push key; without one, in test mode, a token the device keeps.
-## The apps of the stores give theirs.
-primitive PushToken
-  binds(input string)
