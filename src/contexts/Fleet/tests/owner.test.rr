@@ -84,3 +84,22 @@ test "Two owners do not share a code"
     [kim].Add(ownerName: "Kim Cars", ownerCode: "lee-2026").as(admin)
   then
     error(codeTaken())
+
+test "The office gives a vehicle to an owner"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+    [Account.Id(leeUser)].ClaimOwner(ownerCode: "lee-2026").as(leeUser)
+    [ownedCar].Add(
+      vehiclePlate: "LEE1",
+      vehicleModel: "Kia Rio",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2023,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+  when
+    [ownedCar].SetOwner(toOwner: lee).as(admin)
+  then
+    Vehicle.Owned().as(leeUser).contains(vehicleId: ownedCar, label: "LEE1 Kia Rio, white")
