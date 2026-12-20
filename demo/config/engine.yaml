@@ -20,3 +20,4 @@ telemetry:
   logs: { format: json, level: critical }
   metrics: { type: prometheus, listen: ":9100" }
   traces: { type: otlp, endpoint: "http://jaeger:4318", sample: "0" }
+  usage: { window: 30d }          # test mode records no usage unless asked (make demo-usage)
