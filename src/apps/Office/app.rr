@@ -6,7 +6,7 @@
 # vouchers, card payments, business accounts and the full pricing. What
 # an employee sees follows the permissions and the scopes of their roles.
 
-@title("Fareline Office") @language(en) @platforms(web)
+@title("Fareline Office") @language(en) @platforms(web, desktop)
 app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
   default(Organization.Base.Id, EntityPicker(search: Organization.Base.Find(text: text)))
   default(set<Organization.Role.Id>, EntityPicker(search: Role.Find(text: text)))
