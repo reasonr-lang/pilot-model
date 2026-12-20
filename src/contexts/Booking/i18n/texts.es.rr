@@ -27,7 +27,7 @@ texts es
   Booking.Ride.alertsAsked "El pasajero pidió saber del conductor"
   Booking.Ride.badPhone "Escriba el teléfono en formato internacional: +15125550100"
   Booking.Ride.badPromo "{reason}"
-  Booking.Ride.booked "Reservado para {name}"
+  Booking.Ride.booked "Reservado"
   Booking.Ride.cancelled "Cancelado: {why}"
   Booking.Ride.closedByRider "El pasajero cerró el viaje"
   Booking.Ride.declined "La tarjeta fue rechazada: {why}"

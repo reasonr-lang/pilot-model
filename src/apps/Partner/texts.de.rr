@@ -1,0 +1,5 @@
+# apps/Partner/texts.de.rr
+# The German translation (RFC §22.11): the texts the apps show.
+
+texts de
+  Partner "Fareline Partner"

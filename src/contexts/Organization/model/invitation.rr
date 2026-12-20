@@ -24,7 +24,7 @@ actor Newcomer
 ## its code; they join with the base and the roles it gives.
 aggregate Invitation
   id uuid
-  name string
+  @sensitive name string?
   base Base.Id?
   roles set<Role.Id>
   status InvitationStatus
@@ -42,7 +42,7 @@ aggregate Invitation
   @create
   @title("Invite {personName} to the staff")
   @mcp("Invite a person to join the staff")
-  command(Employee, admin) Invite(personName string, toBase Base.Id?, withRoles set<Role.Id>)
+  command(Employee, admin) Invite(@sensitive personName string, toBase Base.Id?, withRoles set<Role.Id>)
     if personName.trim() == ""
       nameRequired()
     if toBase != none && ![toBase]
@@ -68,12 +68,12 @@ aggregate Invitation
   @mcp("Accept the invitation and join the staff")
   command(Newcomer) Accept()
     let employee = Employee.Id(me)
-    [employee].join(employeeName: name, toBase: base, withRoles: roles)
+    [employee].join(employeeName: name ?? "", toBase: base, withRoles: roles)
     if hasErrors
       return
     accepted(by: employee)
 
-  event invited(personName string, toBase Base.Id?, withRoles set<Role.Id>, at timestamp)
+  event invited(@sensitive personName string?, toBase Base.Id?, withRoles set<Role.Id>, at timestamp)
     name = personName
     base = toBase
     roles = withRoles
@@ -95,7 +95,7 @@ aggregate Invitation
   error unknownRole
 
   ## The invitations, newest first
-  @sorts(invitedAtDesc: [desc(invitedAt)], invitedAt: [invitedAt], name: [name], nameDesc: [desc(name)], status: [status, name], statusDesc: [desc(status), desc(name)])
+  @sorts(invitedAtDesc: [desc(invitedAt)], invitedAt: [invitedAt], status: [status, desc(invitedAt)], statusDesc: [desc(status), invitedAt])
   @mcp("The invitations, newest first")
   query(Employee, admin) Invitations(
     withStatus InvitationStatus?,
@@ -106,7 +106,7 @@ aggregate Invitation
       .where(status == withStatus?)
       .sort(order)
       .page(pageReq)
-      .select(InvitationRow(invitationId: id, name: name, status: status, invitedAt: invitedAt))
+      .select(InvitationRow(invitationId: id, name: name ?? "", status: status, invitedAt: invitedAt))
 
   ## The invitation its code opens
   @mcp("The invitation its code opens")
@@ -115,7 +115,7 @@ aggregate Invitation
     if i == none
       notFound()
       return
-    return InvitationOffer(invitationId: invitationId, name: i.name, status: i.status)
+    return InvitationOffer(invitationId: invitationId, name: i.name ?? "", status: i.status)
 
   @title("The invitation is not found")
   error notFound

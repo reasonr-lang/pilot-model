@@ -197,7 +197,7 @@ test "The office finds riders by name and by status"
     [noah].SignUp(riderName: "Noah Brown", riderPhone: "+15125550124").as(noah)
     [noah].Block(reason: "Abuse").as(admin)
   when
-    Rider.Riders(term: "emm", withStatus: RiderStatus.active).as(admin)
+    Rider.Riders(term: "Emma Wilson", withStatus: RiderStatus.active).as(admin)
   then
     contains(riderId: emma, name: "Emma Wilson", phone: "+15125550123")
     excludes(riderId: noah)
@@ -360,7 +360,7 @@ test "A voucher's discount stays between 1 and 50 percent"
   then
     error(badDiscount())
 
-test "A rider deletes the account: it goes at the identity provider, the phone is forgotten here and in messages"
+test "A rider deletes the account: it goes at the identity provider, the name and the phone are forgotten here and in messages"
   let u1 = new Auth.User.Id
   given
     [u1].SignedIn(
@@ -378,5 +378,5 @@ test "A rider deletes the account: it goes at the identity provider, the phone i
     [u1].Leave().as(u1)
   then
     request(Identity.remove(userId: u1))
-    Rider.Me().as(u1).matches(riderName: "Emma Wilson", riderPhone: "")
+    Rider.Me().as(u1).matches(riderName: "", riderPhone: "")
     Messaging.Rider.MyDevice().as(u1).matches(registered: false)

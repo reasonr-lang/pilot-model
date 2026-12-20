@@ -28,7 +28,7 @@ value EmployeeDetails
 @configurable
 actor Employee
   id uuid
-  name string
+  @sensitive name string?
   @sensitive email string?
   @sensitive phone string?
   base Base.Id?
@@ -41,12 +41,12 @@ actor Employee
     dismissed: [active],
   ])
 
-  index byBase(base, name)
+  index byBase(base, desc(joinedAt))
 
   @text
   index byWords(name)
-  index byBaseStatusName(base, status, name)
-  index byStatusName(status, name)
+  index byBaseStatusJoinedAt(base, status, desc(joinedAt))
+  index byStatusJoinedAt(status, desc(joinedAt))
 
   ## Enroll a user whose id the administrator has as an employee: the API
   ## of an identity integration and of the demo data; the office invites
@@ -56,7 +56,7 @@ actor Employee
     join(employeeName: employeeName, toBase: toBase, withRoles: withRoles)
 
   ## Join the staff: an accepted invitation or an enrollment
-  command join(employeeName string, toBase Base.Id?, withRoles set<Role.Id>)
+  command join(@sensitive employeeName string, toBase Base.Id?, withRoles set<Role.Id>)
     if [id]
       alreadyStaff()
       return
@@ -97,7 +97,7 @@ actor Employee
   ## Change the employee's name
   @title("Rename the employee to {employeeName}")
   @mcp("Change the employee's name")
-  command(Employee, admin) Rename(employeeName string)
+  command(Employee, admin) Rename(@sensitive employeeName string)
     if ![id]
       notFound()
       return
@@ -142,7 +142,7 @@ actor Employee
         unknownRole()
         return
 
-  event joined(employeeName string, toBase Base.Id?, withRoles set<Role.Id>, at timestamp)
+  event joined(@sensitive employeeName string?, toBase Base.Id?, withRoles set<Role.Id>, at timestamp)
     name = employeeName
     base = toBase
     roles = withRoles
@@ -155,7 +155,7 @@ actor Employee
   event movedToBase(toBase Base.Id?)
     base = toBase
 
-  event renamed(employeeName string)
+  event renamed(@sensitive employeeName string?)
     name = employeeName
 
   event dismissed(at timestamp)
@@ -181,9 +181,9 @@ actor Employee
   @title("Write the phone in the international format: +15125550100")
   error badPhone
 
-  ## The staff, by name
-  @sorts(name: [name], nameDesc: [desc(name)], status: [status, name], statusDesc: [desc(status), desc(name)])
-  @mcp("The staff, by name")
+  ## The staff, the newest first
+  @sorts(joinedAtDesc: [desc(joinedAt)], joinedAt: [joinedAt], status: [status, desc(joinedAt)], statusDesc: [desc(status), joinedAt])
+  @mcp("The staff, the newest first")
   query(Employee, admin) Staff(
     search string?,
     atBase Base.Id?,
@@ -197,7 +197,7 @@ actor Employee
       .page(pageReq)
       .select(EmployeeRow(
         employeeId: id,
-        name: name,
+        name: name ?? "",
         base: base,
         baseName: Base.nameOf(baseId: base).name,
         status: status,
@@ -212,7 +212,7 @@ actor Employee
       return
     return EmployeeDetails(
       employeeId: employeeId,
-      employeeName: e.name,
+      employeeName: e.name ?? "",
       email: e.email,
       phone: e.phone,
       toBase: e.base,
@@ -232,7 +232,7 @@ actor Employee
       return
     return EmployeeDetails(
       employeeId: me,
-      employeeName: e.name,
+      employeeName: e.name ?? "",
       email: e.email,
       phone: e.phone,
       toBase: e.base,
@@ -248,11 +248,11 @@ actor Employee
   query(Employee, admin) Find(text string?) list<EmployeeRow>
     return [Employee]
       .where(byWords.matches(text) && status == EmployeeStatus.active)
-      .sort(name)
+      .sort(desc(joinedAt))
       .limit(50)
       .select(EmployeeRow(
         employeeId: id,
-        name: name,
+        name: name ?? "",
         base: base,
         baseName: Base.nameOf(baseId: base).name,
         status: status,

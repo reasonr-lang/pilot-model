@@ -27,5 +27,5 @@ screen DriverNotifications
     since
     Actions
       Edit(Driver.RegisterDevice, label: "Get notifications on this device")
-        token(PushToken)
+        token(DevicePushToken)
       Confirm(Driver.ForgetDevice, label: "Stop notifications", visible: registered)

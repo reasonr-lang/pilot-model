@@ -7,13 +7,20 @@
 aggregate RideNotice
   id uuid
   rider Rider.Id?
-  phone string
+  @sensitive phone string?
   account Account.Id?
-  riderName string
+  @sensitive riderName string?
   pickup string
   dropoff string
 
-  command book(customerId Rider.Id?, phoneNumber string, named string, from string, to string, accountId Account.Id?)
+  command book(
+    customerId Rider.Id?,
+    @sensitive phoneNumber string,
+    @sensitive named string,
+    from string,
+    to string,
+    accountId Account.Id?,
+  )
     booked(customerId: customerId, phoneNumber: phoneNumber, named: named, from: from, to: to, accountId: accountId)
 
   command driverOnWay(driverName string)
@@ -28,7 +35,7 @@ aggregate RideNotice
   command done(fare decimal, at timestamp)
     let a = account
     if a != none
-      [a].rideDone(riderName: riderName, pickup: pickup, dropoff: dropoff, fare: fare, at: at)
+      [a].rideDone(riderName: riderName ?? "", pickup: pickup, dropoff: dropoff, fare: fare, at: at)
 
   command tell(title string, text string)
     let r = rider
@@ -36,9 +43,16 @@ aggregate RideNotice
       [r].push(title: title, body: text, link: "ride/" + string(id))
       return
     if phone != ""
-      Sms.send(phone: phone, text: "Fareline: " + text)
+      Sms.send(phone: phone ?? "", text: "Fareline: " + text)
 
-  event booked(customerId Rider.Id?, phoneNumber string, named string, from string, to string, accountId Account.Id?)
+  event booked(
+    customerId Rider.Id?,
+    @sensitive phoneNumber string?,
+    @sensitive named string?,
+    from string,
+    to string,
+    accountId Account.Id?,
+  )
     rider = customerId
     phone = phoneNumber
     riderName = named

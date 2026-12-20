@@ -9,5 +9,5 @@ screen RiderNotifications
     since
     Actions
       Edit(Rider.RegisterDevice, label: "Get notifications on this device")
-        token(PushToken)
+        token(DevicePushToken)
       Confirm(Rider.ForgetDevice, label: "Stop notifications", visible: registered)

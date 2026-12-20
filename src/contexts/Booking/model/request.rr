@@ -386,7 +386,7 @@ aggregate Ride
         .page(pageReq)
         .select(RideRow(
           rideId: id,
-          riderName: rider,
+          riderName: rider ?? "",
           pickup: pickup.label,
           dropoff: dropoff.label,
           classCode: classCode,
@@ -404,7 +404,7 @@ aggregate Ride
       .page(pageReq)
       .select(RideRow(
         rideId: id,
-        riderName: rider,
+        riderName: rider ?? "",
         pickup: pickup.label,
         dropoff: dropoff.label,
         classCode: classCode,

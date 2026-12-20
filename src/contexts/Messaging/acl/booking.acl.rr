@@ -11,8 +11,8 @@ acl Booking
       a = Account.Id(accountId)
     [RideNotice.Id(id)].book(
       customerId: r,
-      phoneNumber: phoneNumber,
-      named: name,
+      phoneNumber: phoneNumber ?? "",
+      named: name ?? "",
       from: from.label,
       to: to.label,
       accountId: a,

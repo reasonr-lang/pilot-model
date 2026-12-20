@@ -32,7 +32,7 @@ actor Newcomer
 aggregate MemberInvitation
   id uuid
   account BusinessAccount.Id?
-  name string
+  @sensitive name string?
   limit decimal
   manager bool
   status InvitationStatus
@@ -51,7 +51,12 @@ aggregate MemberInvitation
   @create
   @title("Invite {personName} to the account: {monthlyLimit} a month, a manager: {asManager}")
   @mcp("Invite a person to an account")
-  command(Staff, admin) Invite(toAccount BusinessAccount.Id, personName string, monthlyLimit decimal, asManager bool)
+  command(Staff, admin) Invite(
+    toAccount BusinessAccount.Id,
+    @sensitive personName string,
+    monthlyLimit decimal,
+    asManager bool,
+  )
     if ![toAccount]
       unknownAccount()
     validate(personName: personName, monthlyLimit: monthlyLimit)
@@ -69,7 +74,7 @@ aggregate MemberInvitation
   @create
   @title("Invite {personName}: {monthlyLimit} a month, a manager: {asManager}")
   @mcp("Invite a person to the manager's account")
-  command(Member) InviteMember(personName string, monthlyLimit decimal, asManager bool)
+  command(Member) InviteMember(@sensitive personName string, monthlyLimit decimal, asManager bool)
     prepare
       let asker MemberDetails = Member.detailsOf(memberId: me)
     let toAccount = asker.accountId
@@ -87,7 +92,7 @@ aggregate MemberInvitation
       at: now,
     )
 
-  command validate(personName string, monthlyLimit decimal)
+  command validate(@sensitive personName string, monthlyLimit decimal)
     if personName.trim() == ""
       nameRequired()
     if monthlyLimit < 0
@@ -115,7 +120,7 @@ aggregate MemberInvitation
     let member = Member.Id(me)
     [member].join(
       toAccount: toAccount,
-      memberName: name,
+      memberName: name ?? "",
       memberPhone: memberPhone,
       monthlyLimit: limit,
       asManager: manager,
@@ -124,8 +129,14 @@ aggregate MemberInvitation
       return
     accepted()
 
-  @title("Invited {personName}")
-  event invited(toAccount BusinessAccount.Id, personName string, monthlyLimit decimal, asManager bool, at timestamp)
+  @title("Invited")
+  event invited(
+    toAccount BusinessAccount.Id,
+    @sensitive personName string?,
+    monthlyLimit decimal,
+    asManager bool,
+    at timestamp,
+  )
     account = toAccount
     name = personName
     limit = monthlyLimit
@@ -168,7 +179,7 @@ aggregate MemberInvitation
       .select(InvitationRow(
         invitationId: id,
         accountName: BusinessAccount.termsOf(accountId: account).name,
-        name: name,
+        name: name ?? "",
         monthlyLimit: limit,
         manager: manager,
         status: status,
@@ -189,7 +200,7 @@ aggregate MemberInvitation
       .select(InvitationRow(
         invitationId: id,
         accountName: asker.accountName,
-        name: name,
+        name: name ?? "",
         monthlyLimit: limit,
         manager: manager,
         status: status,
@@ -205,7 +216,7 @@ aggregate MemberInvitation
       return
     return InvitationOffer(
       invitationId: invitationId,
-      name: i.name,
+      name: i.name ?? "",
       accountName: BusinessAccount.termsOf(accountId: i.account).name,
       monthlyLimit: i.limit,
       status: i.status,

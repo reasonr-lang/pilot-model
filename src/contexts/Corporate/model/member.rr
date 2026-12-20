@@ -43,7 +43,7 @@ value MemberTerms
 actor Member
   id uuid
   account BusinessAccount.Id?
-  name string
+  @sensitive name string?
   @sensitive phone string?
   limit decimal
   spent decimal
@@ -57,13 +57,13 @@ actor Member
     removed: [active],
   ])
 
-  index byAccountName(account, name)
+  index byAccountJoinedAt(account, joinedAt)
   index byAccountStatusName(account, status, name)
 
   command join(
     toAccount BusinessAccount.Id,
-    memberName string,
-    memberPhone string,
+    @sensitive memberName string,
+    @sensitive memberPhone string,
     monthlyLimit decimal,
     asManager bool,
   )
@@ -138,8 +138,8 @@ actor Member
   @title("Joined the account")
   event joined(
     toAccount BusinessAccount.Id,
-    memberName string,
-    memberPhone string,
+    @sensitive memberName string?,
+    @sensitive memberPhone string?,
     monthlyLimit decimal,
     asManager bool,
     at timestamp,
@@ -194,11 +194,11 @@ actor Member
       return
     return [Member]
       .where(account == asker.accountId)
-      .sort(name)
+      .sort(joinedAt)
       .page(pageReq)
       .select(MemberRow(
         memberId: id,
-        name: name,
+        name: name ?? "",
         phone: phone ?? "",
         monthlyLimit: limit,
         spent: spent,
@@ -212,11 +212,11 @@ actor Member
   query(Staff, admin) AccountMembers(accountId BusinessAccount.Id, pageReq PageRequest) page<MemberRow>
     return [Member]
       .where(account == accountId)
-      .sort(name)
+      .sort(joinedAt)
       .page(pageReq)
       .select(MemberRow(
         memberId: id,
-        name: name,
+        name: name ?? "",
         phone: phone ?? "",
         monthlyLimit: limit,
         spent: spent,
@@ -274,6 +274,6 @@ actor Member
       accountId: m.account,
       accountName: a.name,
       discount: a.discount,
-      name: m.name,
+      name: m.name ?? "",
       phone: m.phone ?? "",
     )

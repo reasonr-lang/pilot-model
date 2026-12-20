@@ -33,6 +33,6 @@ screen RiderHome
         usePoints(label: "Points to spend")
       Actions
         AlertsPrompt(Ride.AlertMe, visible: !alerts)
-          token(PushToken)
+          token(DevicePushToken)
         Confirm(Ride.Withdraw, label: "Cancel ride")
         Button(Ride.Done, label: "Done")

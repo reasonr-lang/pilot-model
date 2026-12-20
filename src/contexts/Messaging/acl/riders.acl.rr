@@ -5,10 +5,10 @@ acl Riders
   actor Rider = Riders.Rider
 
   on Riders.Rider.signedUp
-    [Rider.Id(id)].record(named: riderName, phoneNumber: riderPhone)
+    [Rider.Id(id)].record(named: riderName ?? "", phoneNumber: riderPhone)
 
   on Riders.Rider.profileChanged
-    [Rider.Id(id)].record(named: riderName, phoneNumber: riderPhone)
+    [Rider.Id(id)].record(named: riderName ?? "", phoneNumber: riderPhone)
 
   on Riders.Rider.forgotten
     [Rider.Id(id)]?.forgetRider()

@@ -1,0 +1,15 @@
+# contexts/Fleet/screens/partner.app.rr
+# The Partner screens (apps/Partner): the owner and their vehicles.
+
+## The signed-in owner and the vehicles the fleet runs for them
+@title("My vehicles")
+screen PartnerHome
+  Card(Owner.Profile, live: true)
+    ownerName
+  List(Vehicle.Owned, live: true, label: "Vehicles")
+
+## A partner signed in for the first time claims their owner with the
+## code the office gave them
+@title("Claim the owner")
+screen ClaimOwner
+  Form(Account.ClaimOwner, onDone: PartnerHome)

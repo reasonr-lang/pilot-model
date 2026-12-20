@@ -8,7 +8,7 @@ acl Drivers
   on Drivers.Driver.approved
     [Terms.Id("terms")].enroll(
       accountId: Account.Id(id),
-      named: driverName,
+      named: driverName ?? "",
       sign: withCallSign,
       deskId: CashDesk.Id(atBase),
     )

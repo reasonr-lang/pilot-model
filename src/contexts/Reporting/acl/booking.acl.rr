@@ -9,7 +9,7 @@ acl Booking
       business = BusinessAccount.Id(accountId)
     [RideLine.Id(id)].book(
       accountId: business,
-      named: name,
+      named: name ?? "",
       from: from.label,
       to: to.label,
       inClass: inClass,

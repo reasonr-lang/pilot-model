@@ -1,0 +1,9 @@
+# apps/Partner/app.rr
+# The partner portal: a partner who owns vehicles claims their owner with
+# the office's code, then sees their vehicles.
+
+@title("Fareline Partner") @language(en) @platforms(web)
+app(Auth.User, Fleet.Account) Partner
+  Menu
+    PartnerHome
+    ClaimOwner

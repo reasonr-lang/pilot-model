@@ -14,10 +14,10 @@ acl Organization
 
   ## A new employee may become an agent
   on Organization.Employee.joined
-    [Agent.Id(id)].hire(agentName: employeeName)
+    [Agent.Id(id)].hire(agentName: employeeName ?? "")
 
   on Organization.Employee.renamed
-    [Agent.Id(id)].rename(agentName: employeeName)
+    [Agent.Id(id)].rename(agentName: employeeName ?? "")
 
   ## A dismissed employee takes no more calls
   on Organization.Employee.dismissed

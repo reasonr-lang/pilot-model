@@ -61,7 +61,7 @@ texts de
   Booking.Ride.WorkRide.rideId "Fahrt-ID"
   Booking.Ride.badPhone "Geben Sie die Telefonnummer im internationalen Format ein: +15125550100"
   Booking.Ride.badPromo "{reason}"
-  Booking.Ride.booked "Gebucht für {name}"
+  Booking.Ride.booked "Gebucht"
   Booking.Ride.cancelled "Storniert: {why}"
   Booking.Ride.declined "Die Karte ist abgelehnt: {why}"
   Booking.Ride.driverArrived "Der Fahrer ist angekommen"
