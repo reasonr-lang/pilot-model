@@ -1,0 +1,6 @@
+<!-- A retried batch is written once: the engine's store checks it. -->
+<clickhouse>
+  <merge_tree>
+    <non_replicated_deduplication_window>10000</non_replicated_deduplication_window>
+  </merge_tree>
+</clickhouse>

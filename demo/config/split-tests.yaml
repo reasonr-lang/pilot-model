@@ -1,0 +1,17 @@
+# The test runner's process (make demo-context-split): every context but
+# Billing, whose calls go to Billing's process; after each step the runner
+# waits for the reactions to cross.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/split" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+contexts:
+  Billing: { serve: false, at: "http://engine2:8081" }
+tenants:
+  default: {}
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

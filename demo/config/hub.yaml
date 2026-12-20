@@ -1,0 +1,23 @@
+# The api process beside a gateway (make demo-gateway): engine.yaml with
+# the notification hub on Kafka, so a gateway hears of the changes.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/fareline" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+tenants:
+  default: {}
+  demo: { demo: true }
+ingress:
+  - { type: http, listen: "0.0.0.0:8080" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main
+telemetry:
+  logs: { format: json, level: critical }
+  metrics: { type: prometheus, listen: ":9100" }
+  traces: { type: otlp, endpoint: "http://jaeger:4318", sample: "0" }
+notifications:
+  hub: { type: kafka, brokers: ["kafka:9092"], topic: fareline-hub, create_topics: { partitions: 1 } }

@@ -1,0 +1,15 @@
+# Billing's own process (make demo-context-split, :8081) on the store it
+# shares with the test runner's process.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/split" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+contexts: [Billing]
+ingress:
+  - { type: http, listen: "0.0.0.0:8081" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

@@ -1,0 +1,14 @@
+# The load's own engine (make demo-profile, the performance demos): the
+# pilot on PostgreSQL in test mode, in the load's process.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/perf" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+tenants:
+  default: {}
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

@@ -1,0 +1,20 @@
+# Tenants moved between main stores (make demo-flag-move): flagoff with the
+# framework's flag port.loadRows off, flagon with it on, the same data in each.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/fareline" }
+  moved: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/moved" }
+main_stores: [moved]
+state: main
+projections: { default: main }
+events: main
+analytics: main
+tenants:
+  default: {}
+  flagoff: { demo: true }
+  flagon: { demo: true }
+ingress:
+  - { type: http, listen: "0.0.0.0:8080" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

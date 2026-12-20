@@ -23,3 +23,5 @@ tools:
 	go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
 	go install github.com/tycheg/reasonr-engine/cmd/reasonr-build@$(REASONR)
 	reasonr-build -f reasonrd.yaml -o "$$(go env GOPATH)/bin/reasonrd"
+
+include demo/demo.mk

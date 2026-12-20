@@ -1,0 +1,17 @@
+# Billing in a database of its own (make demo-context-store): the pilot's
+# acceptance tests through the API, each test its own tenant.
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/tests" }
+  billing: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/billing_tests" }
+state: main
+projections: { default: main }
+events: main
+analytics: main
+contexts:
+  Billing: { main: billing }
+tenants:
+  default: {}
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main

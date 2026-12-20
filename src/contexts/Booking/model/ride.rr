@@ -138,6 +138,7 @@ aggregate Ride
   @create
   @title("Book a {vehicleClass} ride for {riderName} from {pickupAddress} to {dropoffAddress}")
   @mcp("Book a ride, now or for a time: the addresses are found on the map, the route and the price of the class are prepared; the rider pays the driver")
+  @slo(p99: 50ms)
   command(Staff, admin) Book(
     riderName string,
     riderPhone string,

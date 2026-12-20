@@ -1,0 +1,18 @@
+# The analytics in ClickHouse (make demo-clickhouse): each column's codec by
+# its kind at zstd (compression: lz4, the default, or zstd(1..9)).
+engine: stateless
+stores:
+  main: { type: postgres, dsn: "postgres://reasonr:reasonr@postgres:5432/reports" }
+  analytics: { type: clickhouse, addr: "clickhouse:9000", user: reasonr, password: reasonr, compression: zstd(3) }
+state: main
+projections: { default: main }
+events: main
+analytics: analytics
+tenants:
+  default: {}
+  demo: { demo: true }
+ingress:
+  - { type: http, listen: "0.0.0.0:8080" }
+crypto:
+  kms: { type: local, key: "cmVhc29uci1kZXYtb25seS1tYXN0ZXIta2V5LTMyYiE=" }
+  forget_log: main
