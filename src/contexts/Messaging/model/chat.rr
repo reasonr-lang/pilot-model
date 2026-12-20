@@ -45,7 +45,7 @@ actor Driver
   ## Write to the office
   @title("Write to the office")
   @mcp("Write to the office")
-  command(self) Write(text string)
+  command(self) Write(@freetext text string)
     if text.trim() == ""
       textRequired()
       return
@@ -60,7 +60,7 @@ actor Driver
   ## Answer the driver
   @title("Answer")
   @mcp("Answer the driver")
-  command(Staff, admin) Reply(text string)
+  command(Staff, admin) Reply(@freetext text string)
     prepare
       let by Name = staffName(staff: me)
     if ![id]
@@ -150,7 +150,7 @@ aggregate ChatMessage
   driver Driver.Id?
   at timestamp
   author string
-  text string
+  @freetext text string
   fromDriver bool
   sos bool
 

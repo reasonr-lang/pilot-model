@@ -70,14 +70,14 @@ aggregate Vehicle
   plate string
   name string                       # Toyota Camry, white
   vehicleClass string               # the class's code
-  words string                      # the plate and the name, for the search
   approved bool
   archived bool
 
   index byPlate(approved, archived, plate)
 
+  # The plate and the name searched as one text
   @text
-  index byWords(words)
+  index byWords(plate, name)
 
   command record(vehiclePlate string, vehicleName string, classCode string)
     recorded(vehiclePlate: vehiclePlate, vehicleName: vehicleName, classCode: classCode)
@@ -92,7 +92,6 @@ aggregate Vehicle
     plate = vehiclePlate
     name = vehicleName
     vehicleClass = classCode
-    words = vehiclePlate + " " + vehicleName
 
   event approvedSet(flag bool)
     approved = flag

@@ -206,7 +206,7 @@ actor Unit
       busyWithOffer()
       return
     jobOffered(jobId: jobId, until: until)
-    offerArrived(jobId: jobId, until: until, to: id)
+    offerArrived(jobId: jobId, until: until, seconds: (until - now).seconds, to: id)
 
   ## The offer is gone: taken back, declined or expired
   command withdraw(jobId Job.Id)
@@ -285,7 +285,7 @@ actor Unit
     dutySince = at
     freeSince = at
 
-  @title("Off duty after {minutes} minutes")
+  @title("Off duty after {minutes, plural, one {# minute} other {# minutes}}")
   event wentOffline(minutes int)
     state = offline
 
@@ -341,8 +341,8 @@ actor Unit
   @title("The position is not on the globe")
   error badPosition
 
-  @title("A ride is offered to you")
-  notification offerArrived(jobId Job.Id, until timestamp)
+  @title("A ride is offered to you: {seconds, plural, one {# second} other {# seconds}} to take it")
+  notification offerArrived(jobId Job.Id, until timestamp, seconds bigint)
 
   ## The available units by call sign, for a dispatcher to assign; with a
   ## job, the ones within 5 grid steps of its pickup

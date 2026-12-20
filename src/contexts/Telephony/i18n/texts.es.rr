@@ -1,0 +1,8 @@
+# contexts/Telephony/i18n/texts.es.rr
+# The es translation (RFC §22.11): the texts the apps show.
+
+texts es
+  Telephony.CallRequest.asked "Pidió una llamada"
+  Telephony.CallRequest.noPhone "Su perfil no tiene teléfono"
+  Telephony.RiderCall "Llamar"
+  Telephony.RiderCall:CallRequest.RiderCallsOffice "Llamar a la oficina"

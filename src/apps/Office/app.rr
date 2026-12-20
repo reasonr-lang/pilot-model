@@ -6,7 +6,7 @@
 # vouchers, card payments, business accounts and the full pricing. What
 # an employee sees follows the permissions and the scopes of their roles.
 
-@title("Fareline Office") @language(en) @platforms(web)
+@title("Fareline Office") @language(en) @platforms(web, desktop)
 app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
   default(Organization.Base.Id, EntityPicker(search: Organization.Base.Find(text: text)))
   default(set<Organization.Role.Id>, EntityPicker(search: Role.Find(text: text)))
@@ -17,6 +17,7 @@ app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
   default(Drivers.Base.Id, EntityPicker(search: Drivers.Base.Find(text: text)))
   default(Drivers.Vehicle.Id, EntityPicker(search: Drivers.Driver.Vehicles(text: text)))
   default(Fleet.Base.Id, EntityPicker(search: Fleet.Base.Find(text: text)))
+  default(Fleet.Owner.Id, EntityPicker(search: Owner.Find(text: text)))
   default(Fleet.VehicleClass.Id, EntityPicker(search: VehicleClass.Find(text: text), label: name))
   default(set<Organization.Base.Id>, EntityPicker(search: Organization.Base.Find(text: text)))
   default(list<Pricing.DayHours>, WeekScheduleInput)
@@ -56,6 +57,7 @@ app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
       Drivers
       DriverReview
       Vehicles
+      Owners
     MenuGroup(label: "Call center")
       Calls
       Agents

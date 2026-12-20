@@ -1,0 +1,6 @@
+# apps/Rider/texts.es.rr
+# The es translation (RFC §22.11): the texts the apps show.
+
+texts es
+  Rider "Fareline"
+  Rider:MenuGroup "Cuenta"

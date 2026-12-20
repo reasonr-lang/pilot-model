@@ -20,8 +20,10 @@ acl Booking
       payBy: string(pay),
       amount: amount,
     )
+    [DayCount.Id(DayKey(day: at.dateIn(zone"UTC")))].add(newlyBooked: 1, newlyCompleted: 0)
 
   on Booking.Ride.rideCompleted
+    [DayCount.Id(DayKey(day: at.dateIn(zone"UTC")))].add(newlyBooked: 0, newlyCompleted: 1)
     if byDriver != none
       [Driver.Id(byDriver)].rideDone(
         rideId: RideLine.Id(id),

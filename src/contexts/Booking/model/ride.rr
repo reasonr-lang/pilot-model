@@ -63,6 +63,8 @@ value RideEvent
   text string
   at timestamp
   args map<string, string>
+  ## Who made the step: the rider, an employee, the dispatch, a timer
+  by string
 
 ## A ride from one address to another in a vehicle class: booked by an
 ## operator for a caller, by a rider in the rider app or by a member of a
@@ -89,7 +91,7 @@ aggregate Ride
   pointsUsed decimal
   promo string
   fare decimal
-  remark string
+  @freetext remark string
   status RideStatus
   bookedAt timestamp
   ## When the rider is picked up: the booking time for a ride now
@@ -142,7 +144,7 @@ aggregate Ride
     pickupAddress string,
     dropoffAddress string,
     vehicleClass string,
-    note string?,
+    @freetext note string?,
     pickupTime timestamp?,
     rideExtras set<Extra>?,
   )

@@ -1,6 +1,10 @@
 # contexts/Fleet/acl/auth.acl.rr
 # A signed-in user acts as staff; the roles of their employee record say
-# what they may do here.
+# what they may do here. A partner who owns vehicles signs in as an
+# account, which claims an owner, and then as the owner whose account it
+# is.
 
 acl Auth
   actor Staff = Auth.User
+  actor Account = Auth.User
+  actor Owner = Auth.User by account

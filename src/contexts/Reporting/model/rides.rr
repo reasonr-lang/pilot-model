@@ -234,6 +234,7 @@ aggregate RideLine
 
   ## Every day and class of a period, for a download
   @mcp(hidden)
+  @rarely("the accountant's download at a month's end")
   query(Staff, admin) Export(period Period?, z zone = callerZone) stream<RideDayRow>
     let p = period ?? Period(from: now.dateIn(z).addDays(-365), to: now.dateIn(z))
     return [RideLine.events]

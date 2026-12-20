@@ -6,6 +6,56 @@ let countedRide = new Booking.Ride.Id
 let cancelledRide = new Booking.Ride.Id
 let countedJob = Dispatch.Job.Id(countedRide)
 
+test "Today's rides are counted as they are booked and completed"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [maria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(maria)
+    [maria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(maria)
+    [maria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(maria)
+    [maria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [mariaUnit].GoAvailable().as(maria)
+    [economyRate].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [countedRide].Book(
+      riderName: "Emma Wilson",
+      riderPhone: "+15125550123",
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+    ).as(admin)
+    [cancelledRide].Book(
+      riderName: "Liam Brown",
+      riderPhone: "+15125550124",
+      pickupAddress: "Capitol",
+      dropoffAddress: "Congress Ave",
+      vehicleClass: "economy",
+    ).as(admin)
+    [countedJob].Assign(unitId: mariaUnit).as(admin)
+    [countedJob].Confirm().as(maria)
+    [countedJob].Arrive().as(maria)
+    [countedJob].PickUp().as(maria)
+    [countedJob].Complete().as(maria)
+  when
+    [cancelledRide].Cancel(cancelReason: "The rider called back").as(admin)
+  then
+    DayCount.Today().as(admin).matches(day: today, booked: 2, completed: 1)
+
 test "Rides booked, completed and cancelled are counted by day and class"
   given
     [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)

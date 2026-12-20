@@ -111,6 +111,7 @@ texts de
   Booking.RideDetails.surge "Preisaufschlag"
   Booking.RideEvent.at "Um"
   Booking.RideEvent.text "Text"
+  Booking.RideEvent.by "Von"
   Booking.RideRow.bookedAt "Gebucht am"
   Booking.RideRow.classCode "Klassencode"
   Booking.RideRow.driver "Fahrer"

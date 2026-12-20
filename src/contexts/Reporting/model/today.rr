@@ -1,0 +1,33 @@
+# contexts/Reporting/model/today.rr
+
+## A day by UTC
+value DayKey
+  day date
+
+## The rides of a day across the company
+value DayTotals
+  day date
+  booked int
+  completed int
+
+## The rides of a day across the company, counted as they are booked and
+## completed: every booking adds to one record, so its counters spread
+## over rows and add without conflicts (framework plan 0049)
+aggregate DayCount
+  id DayKey
+  @sharded(8) booked int
+  @sharded(8) completed int
+
+  command add(newlyBooked int, newlyCompleted int)
+    counted(newlyBooked: newlyBooked, newlyCompleted: newlyCompleted)
+
+  event counted(newlyBooked int, newlyCompleted int)
+    booked = booked + newlyBooked
+    completed = completed + newlyCompleted
+
+  ## The rides booked and completed today, by UTC, as they happen
+  @mcp("The rides booked and completed today across the company, by UTC")
+  query(Staff, admin) Today() DayTotals
+    let key = DayKey(day: now.dateIn(zone"UTC"))
+    let c = [DayCount.Id(key)]
+    return DayTotals(day: key.day, booked: c?.booked ?? 0, completed: c?.completed ?? 0)

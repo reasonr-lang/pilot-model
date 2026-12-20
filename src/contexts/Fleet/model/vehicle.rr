@@ -56,10 +56,12 @@ aggregate Vehicle(Archivable<Staff>)
   year int
   vin string
   base Base.Id?
-  photos list<file>
+  @file(kind: image, max: 10MB) photos list<file>
   name string
   review VehicleReview
   rejection string
+  ## The partner who owns the vehicle; none — the fleet's own
+  owner Owner.Id?
 
   machine(review, [
     pending: [approved, rejected],
@@ -68,6 +70,8 @@ aggregate Vehicle(Archivable<Staff>)
 
   @unique(plateTaken)
   index byPlate(plate)
+
+  index byOwnerPlate(owner, plate)
 
   index byArchivedPlate(archived, plate)
   index byReviewPlate(review, plate)
@@ -91,7 +95,7 @@ aggregate Vehicle(Archivable<Staff>)
     madeIn int,
     vehicleVin string,
     atBase Base.Id?,
-    vehiclePhotos list<file>,
+    @file(kind: image, max: 10MB) vehiclePhotos list<file>,
   )
     prepare
       let spec VehicleSpec = Vehicle.specOf(inClass: inClass, atBase: atBase)
@@ -130,7 +134,7 @@ aggregate Vehicle(Archivable<Staff>)
     madeIn int,
     vehicleVin string,
     atBase Base.Id?,
-    vehiclePhotos list<file>,
+    @file(kind: image, max: 10MB) vehiclePhotos list<file>,
   )
     prepare
       let spec VehicleSpec = Vehicle.specOf(inClass: inClass, atBase: atBase)
@@ -186,10 +190,15 @@ aggregate Vehicle(Archivable<Staff>)
       unknownClass()
     if !spec.baseKnown
       unknownBase()
-    for p in vehiclePhotos
-      if !p.media.startsWith("image/")
-        notAPhoto()
-        return
+
+  ## The partner who owns the vehicle; none — the fleet's own
+  @title("Set the vehicle's owner")
+  @mcp("The partner who owns the vehicle; none — the fleet's own")
+  command(Staff, admin) SetOwner(toOwner Owner.Id?)
+    if ![id]
+      notFound()
+      return
+    ownerSet(toOwner: toOwner)
 
   ## The vehicle may take rides
   @when(pending)
@@ -257,6 +266,9 @@ aggregate Vehicle(Archivable<Staff>)
     photos = vehiclePhotos
     name = vehicleName
 
+  event ownerSet(toOwner Owner.Id?)
+    owner = toOwner
+
   event resubmitted()
     review = pending
     rejection = ""
@@ -285,10 +297,17 @@ aggregate Vehicle(Archivable<Staff>)
   error unknownClass
   @title("The base is not found or archived")
   error unknownBase
-  @title("Attach photos: image files")
-  error notAPhoto
   @title("Say why the vehicle is rejected")
   error reasonRequired
+
+  ## The signed-in owner's vehicles, by plate
+  @mcp("The signed-in owner's vehicles, by plate")
+  query(Owner) Owned() list<VehicleOption>
+    return [Vehicle]
+      .where(owner == me)
+      .sort(plate)
+      .limit(100)
+      .select(VehicleOption(vehicleId: id, label: plate + " " + name))
 
   ## The vehicles, by plate, with their counts by review
   @sorts(plate: [plate], plateDesc: [desc(plate)], year: [year, plate], yearDesc: [desc(year), desc(plate)], review: [review, plate], reviewDesc: [desc(review), desc(plate)])

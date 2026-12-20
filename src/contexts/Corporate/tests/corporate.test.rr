@@ -95,6 +95,25 @@ test "The office tops an account up and withdraws within its credit"
     BusinessAccount.Details(accountId: acme).as(admin).matches(balance: -40.00)
     BusinessAccount.History(accountId: acme).as(admin).contains(text: "Topped up 100: Invoice 17")
 
+test "A withdrawal takes an amount from an account there is"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 50.00,
+      accountDiscount: 0,
+    ).as(admin)
+  when
+    [acme].Withdraw(amount: 0, note: "Nothing").as(admin)
+  then
+    error(badAmount())
+
+test "No withdrawal from an account there is not"
+  when
+    [new BusinessAccount.Id].Withdraw(amount: 10.00, note: "Refund").as(admin)
+  then
+    error(notFound())
+
 test "A withdrawal stays within the credit"
   given
     [acme].Open(

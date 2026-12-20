@@ -34,7 +34,7 @@ aggregate Ride
     paidBy PayBy,
     rideExtras set<Extra>?,
     pickupTime timestamp?,
-    note string?,
+    @freetext note string?,
     promoCode string?,
     usePoints decimal?,
   )
@@ -129,7 +129,7 @@ aggregate Ride
     vehicleClass string,
     rideExtras set<Extra>?,
     pickupTime timestamp?,
-    @was(note) noteForDriver string?,
+    @freetext @was(note) noteForDriver string?,
   )
     prepare
       let from list<Place> = places(text: pickupAddress)
