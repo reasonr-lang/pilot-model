@@ -15,7 +15,7 @@ value NoteDetails
 aggregate Note
   id uuid
   driver Driver.Id?
-  text string
+  @freetext text string
   writtenAt timestamp
   removed bool
 
@@ -25,7 +25,7 @@ aggregate Note
   @create
   @title("Write a note about {aboutDriver}: {noteText}")
   @mcp("Write a note about a driver")
-  command(Staff, admin) Write(aboutDriver Driver.Id, noteText string)
+  command(Staff, admin) Write(aboutDriver Driver.Id, @freetext noteText string)
     if noteText.trim() == ""
       textRequired()
       return

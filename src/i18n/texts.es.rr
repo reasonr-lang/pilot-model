@@ -84,3 +84,6 @@ texts es
   ui.unpin "Desfijar"
   ui.upload "Subir"
   ui.yes "Sí"
+  ui.pushAsking "Preguntando al dispositivo…"
+  ui.pushReady "Este dispositivo recibe notificaciones"
+  ui.pushRefused "El dispositivo no recibe notificaciones: {why}"

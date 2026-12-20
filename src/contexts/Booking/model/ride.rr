@@ -91,7 +91,7 @@ aggregate Ride
   pointsUsed decimal
   promo string
   fare decimal
-  remark string
+  @freetext remark string
   status RideStatus
   bookedAt timestamp
   ## When the rider is picked up: the booking time for a ride now
@@ -144,7 +144,7 @@ aggregate Ride
     pickupAddress string,
     dropoffAddress string,
     vehicleClass string,
-    note string?,
+    @freetext note string?,
     pickupTime timestamp?,
     rideExtras set<Extra>?,
   )
