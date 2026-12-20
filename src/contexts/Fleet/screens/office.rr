@@ -140,5 +140,21 @@ screen VehicleCard(vehicleId Vehicle.Id)
         ),
         label: "Edit",
       )
+      Edit(Vehicle.SetOwner, label: "Owner")
       Button(Vehicle.Archive, label: "Archive", visible: !archived)
       Button(Vehicle.Restore, label: "Restore", visible: archived)
+
+@title("Vehicle owners")
+screen Owners
+  Toolbar
+    Edit(Owner.Add, label: "Add an owner")
+  Table(Owner.Owners, onOpen: OwnerCard(ownerId: ownerId))
+    Columns
+      name
+      linked
+
+@title("Vehicle owner")
+screen OwnerCard(ownerId Owner.Id)
+  Card(Owner.Details)
+    ownerName
+    linked

@@ -1,0 +1,78 @@
+# contexts/Fleet/tests/owner.test.rr
+
+let lee = new Owner.Id
+let kim = new Owner.Id
+let leeUser = new Auth.User.Id
+let kimUser = new Auth.User.Id
+let ownedCar = new Vehicle.Id
+
+test "The office adds an owner with a code"
+  when
+    [lee].Add(ownerName: " Lee Motors ", ownerCode: "lee-2026").as(admin)
+  then
+    Owner.Details(ownerId: lee).as(admin).matches(ownerName: "Lee Motors", linked: false)
+    Owner.Owners().as(admin).contains(ownerId: lee, linked: false)
+    Owner.Find(text: "Lee").as(admin).contains(ownerId: lee, name: "Lee Motors")
+
+test "An owner has a name and a code of six characters"
+  when
+    [lee].Add(ownerName: " ", ownerCode: "lee").as(admin)
+  then
+    error(nameRequired())
+    error(shortCode())
+
+test "A signed-in partner claims the owner with the code and sees their vehicles"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+    [ownedCar].Add(
+      vehiclePlate: "LEE1",
+      vehicleModel: "Kia Rio",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2023,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [ownedCar].SetOwner(toOwner: lee).as(admin)
+  when
+    [lee].Claim(ownerCode: "lee-2026").as(leeUser)
+  then
+    Owner.Profile().as(leeUser).matches(ownerId: lee, ownerName: "Lee Motors")
+    Vehicle.Owned().as(leeUser).contains(vehicleId: ownedCar, label: "LEE1 Kia Rio, white")
+    Owner.Details(ownerId: lee).as(admin).matches(linked: true)
+
+test "A wrong code claims no owner"
+  given
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+  when
+    [lee].Claim(ownerCode: "kim-2026").as(leeUser)
+  then
+    error(wrongCode())
+
+test "A claimed owner is not claimed again"
+  given
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+    [lee].Claim(ownerCode: "lee-2026").as(leeUser)
+  when
+    [lee].Claim(ownerCode: "lee-2026").as(kimUser)
+  then
+    error(claimed())
+
+test "An account claims one owner"
+  given
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+    [kim].Add(ownerName: "Kim Cars", ownerCode: "kim-2026").as(admin)
+    [lee].Claim(ownerCode: "lee-2026").as(leeUser)
+  when
+    [kim].Claim(ownerCode: "kim-2026").as(leeUser)
+  then
+    error(accountTaken())
+
+test "A partner who claimed no owner is no owner"
+  given
+    [lee].Add(ownerName: "Lee Motors", ownerCode: "lee-2026").as(admin)
+  when
+    Owner.Profile().as(kimUser)
+  then
+    error(forbidden())

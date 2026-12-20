@@ -1,0 +1,102 @@
+# contexts/Fleet/model/owner.rr
+
+value OwnerRow
+  ownerId Owner.Id
+  name string
+  linked bool
+
+value OwnerDetails
+  ownerId Owner.Id
+  ownerName string
+  linked bool
+
+## A signed-in account, before it is an owner's
+actor Account
+  id uuid
+
+## A partner who owns vehicles the fleet runs. The office adds them with a
+## number of their own and a code it gives them; signed in, the partner
+## claims the owner with the code, and from then on they are the owner
+## whose account it is and see their vehicles (actor Owner = Auth.User by
+## account).
+actor Owner
+  id uuid
+  name string
+  code string
+  account Account.Id?
+
+  @unique(accountTaken)
+  index byAccount(account)
+
+  index byName(name)
+
+  ## Add a partner who owns vehicles
+  @create
+  @title("Add the owner {ownerName}")
+  @mcp("Add a partner who owns vehicles")
+  command(Staff, admin) Add(ownerName string, ownerCode string)
+    if ownerName.trim() == ""
+      nameRequired()
+    if ownerCode.trim().length < 6
+      shortCode()
+    if hasErrors
+      return
+    added(ownerName: ownerName.trim(), ownerCode: ownerCode.trim())
+
+  ## The signed-in partner claims the owner with the office's code
+  @title("Claim the owner with the code")
+  @mcp("The signed-in partner claims the owner with the office's code")
+  command(Account) Claim(ownerCode string)
+    if ![id] || code != ownerCode.trim()
+      wrongCode()
+      return
+    if account != none
+      claimed()
+      return
+    linked(accountId: me)
+
+  event added(ownerName string, ownerCode string)
+    name = ownerName
+    code = ownerCode
+
+  event linked(accountId Account.Id)
+    account = accountId
+
+  @title("Give the owner's name")
+  error nameRequired
+  @title("The code is six characters or more")
+  error shortCode
+  @title("The code is not the owner's")
+  error wrongCode
+  @title("The owner is claimed already")
+  error claimed
+  @title("The account is another owner's already")
+  error accountTaken
+
+  ## The owners, by name
+  @mcp("The owners, by name")
+  query(Staff, admin) Owners(pageReq PageRequest) page<OwnerRow>
+    return [Owner]
+      .sort(name)
+      .page(pageReq)
+      .select(OwnerRow(ownerId: id, name: name, linked: account != none))
+
+  ## An owner: their name and whether they sign in
+  @mcp("An owner: their name and whether they sign in")
+  query(Staff, admin) Details(ownerId Owner.Id) OwnerDetails
+    let o = [ownerId]
+    return OwnerDetails(ownerId: ownerId, ownerName: o?.name ?? "", linked: o?.account != none)
+
+  ## The owners whose name starts with the text, to pick
+  @mcp("The owners whose name starts with the text, to pick")
+  query(Staff, admin) Find(text string?) list<OwnerRow>
+    return [Owner]
+      .sort(name)
+      .limit(50)
+      .select(OwnerRow(ownerId: id, name: name, linked: account != none))
+
+  ## The signed-in owner: their name
+  @mcp("The signed-in owner: their name")
+  query(Owner) Profile() OwnerDetails
+    let o = [me]
+    return OwnerDetails(ownerId: me, ownerName: o?.name ?? "", linked: o != none)
