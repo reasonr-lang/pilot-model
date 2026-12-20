@@ -139,7 +139,7 @@ texts de
   Corporate.MemberInvitation.accepted "Angenommen"
   Corporate.MemberInvitation.badLimit "Ein Limit ist nicht negativ"
   Corporate.MemberInvitation.badPhone "Geben Sie die Telefonnummer im internationalen Format ein: +15125550100"
-  Corporate.MemberInvitation.invited "{personName} eingeladen"
+  Corporate.MemberInvitation.invited "Eingeladen"
   Corporate.MemberInvitation.nameRequired "Geben Sie den Namen der Person ein"
   Corporate.MemberInvitation.notFound "Die Einladung wurde nicht gefunden"
   Corporate.MemberInvitation.notManager "Das dürfen nur die Manager des Kontos"

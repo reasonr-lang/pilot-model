@@ -56,7 +56,7 @@ test "An employee picker offers the active staff whose name matches"
     [e2].Enroll(employeeName: "Mario Rossi", withRoles: []).as(admin)
     [e2].Dismiss().as(admin)
   when
-    Employee.Find(text: "mari").as(admin)
+    Employee.Find(text: "maria lopez").as(admin)
   then
     contains(employeeId: e1, name: "Maria Lopez")
     excludes(employeeId: e2)

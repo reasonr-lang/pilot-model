@@ -71,7 +71,7 @@ value PointsEvent
 ## the service: a blocked rider may not book.
 actor Rider
   id uuid
-  name string
+  @sensitive name string?
   @sensitive phone string?
   status RiderStatus
   points decimal
@@ -105,7 +105,7 @@ actor Rider
   ## Sign up to ride with the company
   @title("Sign up as {riderName}, {riderPhone}")
   @mcp("Sign up to ride with the company")
-  command(self) SignUp(riderName string, @sensitive riderPhone string)
+  command(self) SignUp(@sensitive riderName string, @sensitive riderPhone string)
     if [id]
       alreadySignedUp()
       return
@@ -117,7 +117,7 @@ actor Rider
   ## Change the name or the phone
   @title("Change my profile to {riderName}, {riderPhone}")
   @mcp("Change the name or the phone")
-  command(self) ChangeProfile(riderName string, @sensitive riderPhone string)
+  command(self) ChangeProfile(@sensitive riderName string, @sensitive riderPhone string)
     if ![id]
       notSignedUp()
       return
@@ -132,7 +132,7 @@ actor Rider
     forget(id)
     forgotten()
 
-  command validate(riderName string, @sensitive riderPhone string)
+  command validate(@sensitive riderName string, @sensitive riderPhone string)
     if riderName.trim() == ""
       nameRequired()
     if !riderPhone.matches("\\+[0-9]{{8,15}}")
@@ -269,15 +269,15 @@ actor Rider
   @title("The account is deleted: the phone is forgotten")
   event forgotten()
 
-  @title("Signed up as {riderName}")
-  event signedUp(riderName string, @sensitive riderPhone string?, at timestamp)
+  @title("Signed up")
+  event signedUp(@sensitive riderName string?, @sensitive riderPhone string?, at timestamp)
     name = riderName
     phone = riderPhone
     joinedAt = at
     status = active
 
-  @title("The profile is {riderName}, {riderPhone}")
-  event profileChanged(riderName string, @sensitive riderPhone string?)
+  @title("The profile changed")
+  event profileChanged(@sensitive riderName string?, @sensitive riderPhone string?)
     name = riderName
     phone = riderPhone
 
@@ -357,7 +357,7 @@ actor Rider
     return out
 
   ## The riders, newest first, or by name or points
-  @sorts(joinedAtDesc: [desc(joinedAt)], name: [name], nameDesc: [desc(name)], points: [points], pointsDesc: [desc(points)])
+  @sorts(joinedAtDesc: [desc(joinedAt)], points: [points], pointsDesc: [desc(points)])
   @mcp("The riders, newest first, or by name or points")
   query(Staff, admin) Riders(
     term string?,
@@ -371,7 +371,7 @@ actor Rider
       .page(pageReq)
       .select(RiderRow(
         riderId: id,
-        name: name,
+        name: name ?? "",
         phone: phone ?? "",
         status: status,
         points: points,
@@ -387,7 +387,7 @@ actor Rider
       .limit(10)
       .select(RiderRow(
         riderId: id,
-        name: name,
+        name: name ?? "",
         phone: phone ?? "",
         status: status,
         points: points,
@@ -400,7 +400,7 @@ actor Rider
     let found = [Rider]
       .where(phone == callerPhone)
       .limit(1)
-      .select(PhoneRider(riderId: id, name: name))
+      .select(PhoneRider(riderId: id, name: name ?? ""))
     return found.first ?? PhoneRider(name: "")
 
   ## A rider
@@ -450,7 +450,7 @@ actor Rider
     return RiderTerms(
       known: true,
       blocked: r.status == blocked,
-      name: r.name,
+      name: r.name ?? "",
       phone: r.phone ?? "",
       points: r.points,
       discount: Voucher.termsOf(voucherId: r.voucher).discount,

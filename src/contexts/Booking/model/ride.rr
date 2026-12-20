@@ -77,7 +77,7 @@ value RideEvent
 ## cancelled.
 aggregate Ride
   id uuid
-  rider string
+  @sensitive rider string?
   @sensitive phone string?
   pickup Place
   dropoff Place
@@ -140,8 +140,8 @@ aggregate Ride
   @mcp("Book a ride, now or for a time: the addresses are found on the map, the route and the price of the class are prepared; the rider pays the driver")
   @slo(p99: 50ms)
   command(Staff, admin) Book(
-    riderName string,
-    riderPhone string,
+    @sensitive riderName string,
+    @sensitive riderPhone string,
     pickupAddress string,
     dropoffAddress string,
     vehicleClass string,
@@ -319,10 +319,10 @@ aggregate Ride
   command paymentFailed(failReason string)
     unpaid(why: failReason)
 
-  @title("Booked for {name}")
+  @title("Booked")
   event booked(
-    name string,
-    phoneNumber string,
+    @sensitive name string?,
+    @sensitive phoneNumber string?,
     from Place,
     to Place,
     inClass string,
@@ -456,7 +456,7 @@ aggregate Ride
   error pickupInPast
 
   ## The rides, newest first, with their counts by status
-  @sorts(bookedAtDesc: [desc(bookedAt)], bookedAt: [bookedAt], riderName: [rider], riderNameDesc: [desc(rider)], classCode: [classCode, desc(bookedAt)], classCodeDesc: [desc(classCode), bookedAt], fare: [fare], fareDesc: [desc(fare)], status: [status, desc(bookedAt)], statusDesc: [desc(status), bookedAt])
+  @sorts(bookedAtDesc: [desc(bookedAt)], bookedAt: [bookedAt], classCode: [classCode, desc(bookedAt)], classCodeDesc: [desc(classCode), bookedAt], fare: [fare], fareDesc: [desc(fare)], status: [status, desc(bookedAt)], statusDesc: [desc(status), bookedAt])
   @mcp("The rides, newest first, with their counts by status")
   query(Staff, admin) Rides(withStatus RideStatus?, order RideRidesSort?, pageReq PageRequest) page<RideRow>
     return [Ride]
@@ -466,7 +466,7 @@ aggregate Ride
       .totals(status)
       .select(RideRow(
         rideId: id,
-        riderName: rider,
+        riderName: rider ?? "",
         pickup: pickup.label,
         dropoff: dropoff.label,
         classCode: classCode,
@@ -524,7 +524,7 @@ aggregate Ride
         name = c.name
     return RideDetails(
       rideId: r.id,
-      riderName: r.rider,
+      riderName: r.rider ?? "",
       riderPhone: r.phone ?? "",
       pickup: r.pickup.label,
       dropoff: r.dropoff.label,
@@ -563,7 +563,7 @@ aggregate Ride
       .where(phone == callerPhone)
       .sort(desc(bookedAt))
       .limit(5)
-      .select(PhoneRide(rideId: id, status: status, riderName: rider))
+      .select(PhoneRide(rideId: id, status: status, riderName: rider ?? ""))
     for r in rides
       if r.status != RideStatus.completed && r.status != RideStatus.cancelled
         return r

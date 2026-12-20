@@ -289,7 +289,7 @@ aggregate Account
     recorded(named: named, contact: contact)
 
   ## A work ride of the account is completed
-  command rideDone(riderName string, pickup string, dropoff string, fare decimal, at timestamp)
+  command rideDone(@sensitive riderName string, pickup string, dropoff string, fare decimal, at timestamp)
     if email == ""
       return
     Mail.send(

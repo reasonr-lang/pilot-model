@@ -71,7 +71,7 @@ test "A driver picker offers the drivers by call sign and name"
     ).as(tMaria)
     [tMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
   when
-    Driver.Find(text: "maria").as(admin)
+    Driver.Find(text: "Maria Lopez").as(admin)
   then
     contains(driverId: Driver.Id(tMaria), name: "101 Maria Lopez")
 

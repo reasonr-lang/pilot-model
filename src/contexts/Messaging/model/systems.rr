@@ -11,8 +11,8 @@ external(push) Push
 
 ## Text messages to phones: riders who booked by phone
 external(sms) Sms
-  request send(phone string, text string)
+  request send(@sensitive phone string, text string)
 
 ## Mail: a business account's contact hears of its work rides
 external(mail) Mail
-  request send(to string, subject string, text string)
+  request send(to string, subject string, @sensitive text string)

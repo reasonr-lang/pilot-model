@@ -17,10 +17,10 @@ acl Organization
     return Name(name: e.name)
 
   on Organization.Employee.joined
-    [Staff.Id(id)].record(named: employeeName)
+    [Staff.Id(id)].record(named: employeeName ?? "")
 
   on Organization.Employee.renamed
-    [Staff.Id(id)].record(named: employeeName)
+    [Staff.Id(id)].record(named: employeeName ?? "")
 
   on Organization.Employee.dismissed
     [Staff.Id(id)].activate(flag: false)

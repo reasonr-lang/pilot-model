@@ -88,7 +88,7 @@ value DriverDetails
 ## deactivates them and, unless for good, takes them back.
 actor Driver
   id uuid
-  name string
+  @sensitive name string?
   @sensitive phone string?
   callSign string?
   status DriverStatus
@@ -132,7 +132,7 @@ actor Driver
   ## Apply to drive for the company; a rejected driver may apply again
   @title("Apply to drive as {driverName}, {driverPhone}")
   @mcp("Apply to drive for the company; a rejected driver may apply again")
-  command(self) Apply(driverName string, driverPhone string)
+  command(self) Apply(@sensitive driverName string, @sensitive driverPhone string)
     if status != applied && status != rejected && [id]
       alreadyDriving()
       return
@@ -148,10 +148,10 @@ actor Driver
   @title("Send the license {licenseNumber} of {licenseState}, valid to {licenseExpires}")
   @mcp("Send my driver's license with its photo for the office to review")
   command(self) SubmitLicense(
-    licenseNumber string,
-    licenseState string,
-    licenseExpires date,
-    @file(kind: image, max: 10MB) licensePhoto file,
+    @sensitive licenseNumber string,
+    @sensitive licenseState string,
+    @sensitive licenseExpires date,
+    @sensitive @file(kind: image, max: 10MB) licensePhoto file,
   )
     if ![id]
       notApplied()
@@ -159,7 +159,7 @@ actor Driver
     if licenseNumber.trim() == ""
       numberRequired()
     if !licenseState.matches("[A-Z]{{2}}")
-      badState(state: licenseState)
+      badState()
     if licenseExpires <= today
       expired()
     if hasErrors
@@ -177,10 +177,10 @@ actor Driver
   @title("Send the {idKind} {idNumber}, valid to {idExpires}")
   @mcp("Send my passport or state ID with its photo for the office to review")
   command(self) SubmitIdDocument(
-    idKind IdKind,
-    idNumber string,
-    idExpires date,
-    @file(kind: image, max: 10MB) idPhoto file,
+    @sensitive idKind IdKind,
+    @sensitive idNumber string,
+    @sensitive idExpires date,
+    @sensitive @file(kind: image, max: 10MB) idPhoto file,
   )
     if ![id]
       notApplied()
@@ -359,8 +359,8 @@ actor Driver
       return
     reactivated()
 
-  @title("{driverName} applied to drive")
-  event applied(driverName string, driverPhone string, at timestamp)
+  @title("Applied to drive")
+  event applied(@sensitive driverName string?, @sensitive driverPhone string?, at timestamp)
     name = driverName
     phone = driverPhone
     appliedAt = at
@@ -369,14 +369,14 @@ actor Driver
     awaiting = true
 
   @title("The license is sent")
-  event licenseSubmitted(newLicense License)
+  event licenseSubmitted(@sensitive newLicense License?)
     license = newLicense
     licenseReview = pending
     licenseRejection = ""
     awaiting = true
 
   @title("The ID is sent")
-  event idDocumentSubmitted(newIdDocument IdDocument)
+  event idDocumentSubmitted(@sensitive newIdDocument IdDocument?)
     idDocument = newIdDocument
     idReview = pending
     idRejection = ""
@@ -408,7 +408,7 @@ actor Driver
     awaiting = status == applied || licenseReview == pending
 
   @title("Approved as {withCallSign}")
-  event approved(withCallSign string, driverName string, atBase Base.Id)
+  event approved(withCallSign string, @sensitive driverName string?, atBase Base.Id)
     callSign = withCallSign
     base = atBase
     licenseReview = accepted
@@ -465,8 +465,8 @@ actor Driver
   error badPhone
   @title("Enter the document's number")
   error numberRequired
-  @title("{state} is not a state: write two letters, TX")
-  error badState(state string)
+  @title("The state is two letters: TX")
+  error badState
   @title("The document has expired")
   error expired
   @title("The document is reviewed already")
@@ -497,7 +497,7 @@ actor Driver
   error notFound
 
   ## The drivers and the applications, newest first
-  @sorts(appliedAtDesc: [desc(appliedAt)], appliedAt: [appliedAt], callSign: [callSign], callSignDesc: [desc(callSign)], name: [name], nameDesc: [desc(name)], status: [status, desc(appliedAt)], statusDesc: [desc(status), appliedAt])
+  @sorts(appliedAtDesc: [desc(appliedAt)], appliedAt: [appliedAt], callSign: [callSign], callSignDesc: [desc(callSign)], status: [status, desc(appliedAt)], statusDesc: [desc(status), appliedAt])
   @mcp("The drivers and the applications, newest first")
   query(Staff, admin) Drivers(
     search string?,
@@ -513,7 +513,7 @@ actor Driver
       .totals(status)
       .select(DriverRow(
         driverId: id,
-        name: name,
+        name: name ?? "",
         phone: phone ?? "",
         callSign: callSign ?? "",
         base: base,
@@ -532,7 +532,7 @@ actor Driver
       .page(pageReq)
       .select(ReviewRow(
         driverId: id,
-        name: name,
+        name: name ?? "",
         status: status,
         license: licenseReview,
         idDocument: idReview,
@@ -561,23 +561,23 @@ actor Driver
     let found = [Driver]
       .where(phone == callerPhone)
       .limit(1)
-      .select(PhoneDriver(driverId: id, name: name, callSign: callSign ?? "", phone: phone ?? ""))
+      .select(PhoneDriver(driverId: id, name: name ?? "", callSign: callSign ?? "", phone: phone ?? ""))
     return found.first ?? PhoneDriver(name: "", callSign: "", phone: "")
 
   ## The drivers by name, for the call center to pick one
   query named(text string) list<PhoneDriver>
     return [Driver]
       .where(byWords.matches(text))
-      .sort(name)
+      .sort(callSign)
       .limit(20)
-      .select(PhoneDriver(driverId: id, name: name, callSign: callSign ?? "", phone: phone ?? ""))
+      .select(PhoneDriver(driverId: id, name: name ?? "", callSign: callSign ?? "", phone: phone ?? ""))
 
   ## A driver and their phone, for the call center to dial
   query phoneOfDriver(driverId Driver.Id) PhoneDriver
     let d = [driverId]
     if d == none
       return PhoneDriver(name: "", callSign: "", phone: "")
-    return PhoneDriver(driverId: driverId, name: d.name, callSign: d.callSign ?? "", phone: d.phone ?? "")
+    return PhoneDriver(driverId: driverId, name: d.name ?? "", callSign: d.callSign ?? "", phone: d.phone ?? "")
 
   ## The vehicle a driver works in, for the rider of their ride: its plate
   ## and name ("Toyota Camry, white"); empty without one
@@ -621,7 +621,7 @@ actor Driver
       photos = photos.with(d.idDocument.photo)
     return DriverDetails(
       driverId: d.id,
-      driverName: d.name,
+      driverName: d.name ?? "",
       driverPhone: d.phone ?? "",
       callSign: d.callSign ?? "",
       status: d.status,

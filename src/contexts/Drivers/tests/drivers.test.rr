@@ -75,7 +75,7 @@ test "A license has a number, a state, a date ahead and a photo"
     ).as(d1)
   then
     error(numberRequired())
-    error(badState(state: "Texas"))
+    error(badState())
     error(expired())
 
 test "A license's photo is an image of at most 10 MB"

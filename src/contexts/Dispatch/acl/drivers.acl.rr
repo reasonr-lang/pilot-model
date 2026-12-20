@@ -7,7 +7,7 @@ acl Drivers
 
   ## The office approved the driver: the unit may go on duty
   on Drivers.Driver.approved
-    [Unit.Id(id)].enlist(unitName: driverName, unitCallSign: withCallSign)
+    [Unit.Id(id)].enlist(unitName: driverName ?? "", unitCallSign: withCallSign)
 
   ## A suspended or deactivated driver may not go on duty
   on Drivers.Driver.suspended

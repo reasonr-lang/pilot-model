@@ -6,7 +6,7 @@ acl Drivers
   actor Driver = Drivers.Driver
 
   on Drivers.Driver.approved
-    [Driver.Id(id)].record(named: driverName, sign: withCallSign, atBase: Base.Id(atBase))
+    [Driver.Id(id)].record(named: driverName ?? "", sign: withCallSign, atBase: Base.Id(atBase))
 
   on Drivers.Driver.movedToBase
     [Driver.Id(id)].moveTo(atBase: Base.Id(atBase))
