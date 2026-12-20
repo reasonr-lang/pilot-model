@@ -14,7 +14,9 @@ value EntryRow
 
 ## A line of a driver's ledger: what moved the balance, by how much, and
 ## the balance after it. A ride's line has its fare and the commission; a
-## desk's line the cashier.
+## desk's line the cashier. A line is never corrected: a mistake is put
+## right by another line.
+@nocorrect
 aggregate Entry
   id uuid
   account Account.Id?
