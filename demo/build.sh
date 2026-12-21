@@ -32,13 +32,13 @@ if [ -f /framework/reasonr-engine/go.mod ]; then
 	(cd /framework/reasonr-engine && go build -o "$out/reasonr-build" ./cmd/reasonr-build)
 	for m in reasonr-compiler reasonr-engine reasonr-engine/port reasonr-stateless reasonr-postgres \
 		reasonr-mongodb reasonr-clickhouse reasonr-kafka reasonr-web/bundle pilot-geo; do
-		replace+=(--replace "github.com/tycheg/$m=/framework/$m")
+		replace+=(--replace "github.com/reasonr-lang/$m=/framework/$m")
 	done
 else
 	echo "The released framework $version"
-	GOBIN=/tmp/bin go install -tags "$tags" "github.com/tycheg/reasonr-compiler/cmd/reasonr@$version"
+	GOBIN=/tmp/bin go install -tags "$tags" "github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@$version"
 	mv /tmp/bin/reasonr "$out/reasonr$suffix"
-	GOBIN=$out go install "github.com/tycheg/reasonr-engine/cmd/reasonr-build@$version"
+	GOBIN=$out go install "github.com/reasonr-lang/reasonr-engine/cmd/reasonr-build@$version"
 fi
 "$out/reasonr-build" -f "$manifest" -o "$out/reasonrd$suffix" "${replace[@]}"
 cd /pilot && "$out/reasonr$suffix" mod download >/dev/null
