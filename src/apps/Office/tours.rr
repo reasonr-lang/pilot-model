@@ -3,7 +3,7 @@
 # of the app, and the booking of a ride by phone, step by step.
 
 @title("Your first look at the office")
-tour FirstLook(Organization.Employee) in Office
+tour FirstLook(admin, Organization.Employee) in Office
   when first visit
   step Rides "The rides of the day, the newest first: a ride's colour is its state"
   step Rides at Ride.Rides "Open a ride to see its rider, its route and what happened to it"
