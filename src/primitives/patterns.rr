@@ -1,0 +1,6 @@
+## The tabs of a list of records still in use and of those archived:
+## the offices' lists of bases, regions, cities, classes and vehicles
+pattern ArchiveTabs(active screen, archived screen)
+  Tabs
+    active(label: "Active")
+    archived(label: "Archived")

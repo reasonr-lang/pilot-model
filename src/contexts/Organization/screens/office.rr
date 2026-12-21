@@ -16,9 +16,7 @@ screen Settings
 
 @title("Bases")
 screen Bases
-  Tabs
-    Bases(label: "Active")
-    ArchivedBases(label: "Archived")
+  ArchiveTabs(Bases, archived: ArchivedBases)
   Toolbar
     Edit(Base.Open, label: "Open a base")
       baseName
@@ -37,9 +35,7 @@ screen Bases
 
 @title("Archived bases")
 screen ArchivedBases
-  Tabs
-    Bases(label: "Active")
-    ArchivedBases(label: "Archived")
+  ArchiveTabs(Bases, archived: ArchivedBases)
   Table(Base.Bases(showArchived: true), onOpen: BaseCard)
     Filters
       search

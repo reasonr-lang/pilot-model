@@ -3,9 +3,7 @@
 
 @title("Vehicle classes")
 screen VehicleClasses
-  Tabs
-    VehicleClasses(label: "Active")
-    ArchivedVehicleClasses(label: "Archived")
+  ArchiveTabs(VehicleClasses, archived: ArchivedVehicleClasses)
   Toolbar
     Edit(VehicleClass.Add, label: "Add a class")
   Table(VehicleClass.Classes(showArchived: false), onOpen: VehicleClassCard)
@@ -17,9 +15,7 @@ screen VehicleClasses
 
 @title("Archived vehicle classes")
 screen ArchivedVehicleClasses
-  Tabs
-    VehicleClasses(label: "Active")
-    ArchivedVehicleClasses(label: "Archived")
+  ArchiveTabs(VehicleClasses, archived: ArchivedVehicleClasses)
   Table(VehicleClass.Classes(showArchived: true), onOpen: VehicleClassCard)
     Columns
       position
@@ -44,9 +40,7 @@ screen VehicleClassCard(classId VehicleClass.Id)
 
 @title("Class groups")
 screen ClassGroups
-  Tabs
-    ClassGroups(label: "Active")
-    ArchivedClassGroups(label: "Archived")
+  ArchiveTabs(ClassGroups, archived: ArchivedClassGroups)
   Toolbar
     Edit(ClassGroup.Add, label: "Add a group")
   Table(ClassGroup.Groups(showArchived: false), onOpen: ClassGroupCard)
@@ -55,9 +49,7 @@ screen ClassGroups
 
 @title("Archived class groups")
 screen ArchivedClassGroups
-  Tabs
-    ClassGroups(label: "Active")
-    ArchivedClassGroups(label: "Archived")
+  ArchiveTabs(ClassGroups, archived: ArchivedClassGroups)
   Table(ClassGroup.Groups(showArchived: true), onOpen: ClassGroupCard)
     Columns
       name
@@ -75,9 +67,7 @@ screen ClassGroupCard(groupId ClassGroup.Id)
 ## The fleet's vehicles, by plate, with their counts by review
 @title("Vehicles")
 screen Vehicles
-  Tabs
-    Vehicles(label: "Active")
-    ArchivedVehicles(label: "Archived")
+  ArchiveTabs(Vehicles, archived: ArchivedVehicles)
   Toolbar
     Edit(Vehicle.Add, label: "Add a vehicle")
   Table(Vehicle.Vehicles(showArchived: false), tone: review, onOpen: VehicleCard)
@@ -97,9 +87,7 @@ screen Vehicles
 
 @title("Archived vehicles")
 screen ArchivedVehicles
-  Tabs
-    Vehicles(label: "Active")
-    ArchivedVehicles(label: "Archived")
+  ArchiveTabs(Vehicles, archived: ArchivedVehicles)
   Table(Vehicle.Vehicles(showArchived: true), onOpen: VehicleCard)
     Filters
       search
