@@ -1,0 +1,11 @@
+# apps/Office/tours.rr
+# The office's tours (compiler plan 0059): the first look an employee gets
+# of the app, and the booking of a ride by phone, step by step.
+
+@title("Your first look at the office")
+tour FirstLook(Organization.Employee) in Office
+  when first visit
+  step Rides "The rides of the day, the newest first: a ride's colour is its state"
+  step Rides at Ride.Rides "Open a ride to see its rider, its route and what happened to it"
+  step BookRide at Ride.Book do "Book a ride for a caller: the rider's name and phone, where from and where to"
+    then "The ride is booked: the robot looks for the nearest free car"
