@@ -1,0 +1,17 @@
+# apps/Driver/tours.rr
+# The driver's tours (compiler plan 0059): the first look at the app, from
+# the lesson "Your first shift" (reasonr tour draft), its steps showing
+# what is where; going on duty is the lesson's.
+
+@title("Your first shift")
+tour FirstShift(Drivers.Driver) in Driver
+  when first visit
+  step DriverProfile "Start here: send your licence and your car's papers; the office approves you with a call sign and a base"
+  step Duty "Shift is your day: go on duty here, see the ride offered to you with the seconds left to take it, and drive it step by step"
+  step Balance "Your balance pays the service fee of each ride: top it up before it runs low"
+
+# What is new, for the drivers of a tenant whose flag turns on.
+@title("Arrival marks itself")
+tour AutoArrival(Drivers.Driver) in Driver
+  when feature autoArrival
+  step Duty "New: within 100 meters of the pickup your arrival is marked by itself and the rider hears of it; I have arrived stays for a poor GPS signal"
