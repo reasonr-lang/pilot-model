@@ -1,0 +1,19 @@
+# apps/Rider/tours.rr
+# The rider's tours (compiler plan 0059): the first ride on a first visit,
+# and what is new for a rider when the tenant's flag turns on.
+
+@title("Your first ride")
+tour FirstRide(Riders.Rider) in Rider
+  when first visit
+  step RiderHome "Where to? Type the pickup and the destination: the map shows the route and each class's price"
+  step RiderHome at Ride.Request do "Choose a class and request the ride: the price you see is the price you pay"
+    then "Requested: the nearest free car is on its way to you"
+  step RiderActivity "Your rides: open one to see its route, its driver and its receipt"
+  step RiderCards "Add a card to pay by it; cash stays too"
+
+# The driver's arrival marked by itself (Dispatch's flag autoArrival): the
+# rider hears it as the car comes within 100 meters.
+@title("When your car is here")
+tour CarIsHere(Riders.Rider) in Rider
+  when feature autoArrival
+  step RiderActivity "New: you hear that your car is here as it comes within 100 meters of you, before the driver taps"

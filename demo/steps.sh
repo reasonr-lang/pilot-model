@@ -281,6 +281,20 @@ clickhouse)
 	run get /api/Reporting.RideLine/Days | cut -c1-300
 	;;
 
+# Plan 0059: tours and hints.
+tours)
+	say "The apps' tours as the model declares them: a first visit's, a flag's, one whose step acts"
+	grep -h -A1 '^tour ' src/apps/*/tours.rr | grep -v '^--'
+	say "A tour drafted from a lesson (reasonr tour draft): a step for each step the lesson's person takes"
+	printf '\033[2m+ reasonr tour draft --from "Your first shift" src\033[0m\n'
+	reasonr tour draft --from "Your first shift" src 2>/dev/null
+	say "The office's first look books a ride: it plays in a training tenant of its own, filled by the demo"
+	t=$(curl -sS -X POST -H 'Authorization: Test tenant=demo role=admin' -H 'Content-Type: application/json' "$E/app/Office/_training" -d '{"tour":"FirstLook"}' | field tenant)
+	echo "  the training tenant: $t"
+	curl -fsS -H "Authorization: Test tenant=$t role=admin" "$E/api/Booking.Ride/Rides?size=3" | grep -o '"riderName":"[^"]*"' | head -3
+	say "In the browser: http://localhost:8080/ui/Office — an employee's first visit starts the first look; the ? menu lists the tours and shows the hints"
+	;;
+
 # Plan 0053: the apps.
 plurals)
 	say "Plurals in texts (ICU): the driver's offer counts its seconds, the unit's going off duty its minutes"

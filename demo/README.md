@@ -107,6 +107,12 @@ With `ANTHROPIC_API_KEY` set, the apps' assistant (`ingress[].assistant`) talks 
 |---|---|---|
 | `demo-profile` | G0 | `reasonrd test --cpuprofile`: the tests' profile and the interpreter's share; under load on PostgreSQL it was 1.9 %, so the plan stopped at G0 |
 
+## Tours and hints (plan 0059)
+
+| Target | Stage | What it shows |
+|---|---|---|
+| `demo-tours` | R1–R7 | The apps' tours as the model declares them (a first visit's, a flag's, one whose step acts); `reasonr tour draft` of the driver's first shift from its lesson; the office's first look, which books a ride, given a training tenant filled by the demo; then the app in the browser: the tour starts on a first visit, the *?* menu lists the tours and shows the hints |
+
 ## The framework's flags (plan 0056)
 
 | Target | Stage | What it shows |
