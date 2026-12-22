@@ -74,7 +74,7 @@ test "A unit on duty does not go on duty again"
   when
     [mariaUnit].GoAvailable().as(maria)
   then
-    error(wrongState())
+    error(onDutyAlready())
 
 test "A job taken is not confirmed again"
   given
