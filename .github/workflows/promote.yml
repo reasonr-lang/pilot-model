@@ -12,9 +12,9 @@ on:
 jobs:
   promote:
     if: vars.PROMOTE == 'true'
-    uses: reasonr-lang/reasonr-deploy/.github/workflows/promote.yml@v0.7.11
+    uses: reasonr-lang/reasonr-deploy/.github/workflows/promote.yml@v0.8.0
     with:
-      deploy-ref: v0.7.11
+      deploy-ref: v0.8.0
       platform: https://github.com/reasonr-lang/pilot-platform
       pin: MODEL
       version: ${{ github.ref_name }}

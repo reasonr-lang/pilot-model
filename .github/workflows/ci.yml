@@ -14,9 +14,9 @@ on:
 
 jobs:
   model:
-    uses: reasonr-lang/reasonr-deploy/.github/workflows/model.yml@v0.7.11
+    uses: reasonr-lang/reasonr-deploy/.github/workflows/model.yml@v0.8.0
     with:
-      deploy-ref: v0.7.11
+      deploy-ref: v0.8.0
 
   # The model's coverage and tests for the badges and the release's gate
   # (compiler plan 0061, C3): the pilot's target is 90 %, a module's 80 %.

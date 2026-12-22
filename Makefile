@@ -3,8 +3,8 @@
 # PATH; make tools installs them into $(go env GOPATH)/bin.
 # reasonr from reasonr-compiler at COMPILER; reasonrd built by reasonr-build
 # (reasonr-engine at REASONR) from reasonrd.yaml.
-COMPILER ?= v0.7.11
-REASONR ?= v0.7.11
+COMPILER ?= v0.8.0
+REASONR ?= v0.8.0
 
 .PHONY: check modules tools
 
