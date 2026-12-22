@@ -326,3 +326,21 @@ test "An agent resolves the SOS"
     [Messaging.Driver.Id(msMaria)].Resolve().as(e1)
   then
     Messaging.Driver.ChatDetails(driverId: Messaging.Driver.Id(msMaria)).as(e1).matches(sos: false)
+
+test "A driver who never wrote has an empty chat"
+  when
+    Messaging.Driver.MyChatState().as(msJames)
+  then
+    matches(messages: 0, sos: false)
+
+test "A driver who never let the app alert them has no device"
+  when
+    Messaging.Driver.MyDevice().as(msJames)
+  then
+    matches(registered: false)
+
+test "A rider who never let the app alert them has no device"
+  when
+    Messaging.Rider.MyDevice().as(msSophia)
+  then
+    matches(registered: false)

@@ -4,6 +4,7 @@
 
 @title("Fareline Driver") @language(en) @platforms(web, mobile)
 app(Auth.User, Drivers.Driver) Driver
+  TourProgress(progress: Training.Trainee.MyTours, done: done, skipped: skipped, finish: Training.Trainee.FinishTour)
   default(Billing.PassOffer.Id, EntityPicker(search: Billing.PassOffer.Find(text: text), label: name))
   Menu
     Duty

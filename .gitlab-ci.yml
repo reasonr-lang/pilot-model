@@ -1,19 +1,19 @@
 # The model's pipelines on GitLab (plan 0042 §5): the same as on GitHub,
-# from the instance's mirror of reasonr-deploy (tycheg/reasonr-deploy): the
+# from the instance's mirror of reasonr-deploy (reasonr-lang/reasonr-deploy): the
 # checks, and on a tag the merge request promoting it to the platform
-# (tycheg/pilot-platform), merging itself once its pipeline passes. The
+# (reasonr-lang/pilot-platform), merging itself once its pipeline passes. The
 # CI/CD variable PROMOTE_TOKEN (masked) may push to the platform.
 stages: [test, deploy]
 
 include:
-  - component: $CI_SERVER_FQDN/tycheg/reasonr-deploy/model@v0.7.11
+  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/model@v0.7.11
     inputs:
-      deploy-repo: $CI_SERVER_URL/tycheg/reasonr-deploy.git
+      deploy-repo: $CI_SERVER_URL/reasonr-lang/reasonr-deploy.git
       deploy-ref: v0.7.11
-  - component: $CI_SERVER_FQDN/tycheg/reasonr-deploy/promote@v0.7.11
+  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/promote@v0.7.11
     inputs:
-      deploy-repo: $CI_SERVER_URL/tycheg/reasonr-deploy.git
+      deploy-repo: $CI_SERVER_URL/reasonr-lang/reasonr-deploy.git
       deploy-ref: v0.7.11
-      platform: $CI_SERVER_URL/tycheg/pilot-platform.git
+      platform: $CI_SERVER_URL/reasonr-lang/pilot-platform.git
       pin: MODEL
       auto-merge: true

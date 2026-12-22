@@ -54,8 +54,9 @@ aggregate Base(Archivable<Employee>)
     if hasErrors
       return
     let at GeoPoint? = basePoint
-    if at == none && !found.isEmpty
-      at = GeoPoint(lat: found.first?.lat ?? 0.0, lon: found.first?.lon ?? 0.0)
+    let p = found.first
+    if at == none && p != none
+      at = GeoPoint(lat: p.lat, lon: p.lon)
     opened(baseName: baseName.trim(), baseCity: baseCity, baseAddress: baseAddress, basePoint: at)
 
   ## Change the base's name, city, address or point
@@ -77,8 +78,9 @@ aggregate Base(Archivable<Employee>)
     if hasErrors
       return
     let at GeoPoint? = basePoint
-    if at == none && !found.isEmpty
-      at = GeoPoint(lat: found.first?.lat ?? 0.0, lon: found.first?.lon ?? 0.0)
+    let p = found.first
+    if at == none && p != none
+      at = GeoPoint(lat: p.lat, lon: p.lon)
     changed(baseName: baseName.trim(), baseCity: baseCity, baseAddress: baseAddress, basePoint: at)
 
   event opened(baseName string, baseCity string, baseAddress string, basePoint GeoPoint?)

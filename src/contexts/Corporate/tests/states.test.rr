@@ -1,0 +1,326 @@
+# contexts/Corporate/tests/states.test.rr
+# What the accounts, the invitations and the members refuse: a state a
+# record is not in, an unknown record, a manager of another account, an
+# argument out of its range; what a manager and a member see.
+
+test "An unknown account is not unblocked"
+  let x = new BusinessAccount.Id
+  when
+    [x].Unblock().as(admin)
+  then
+    error(notFound())
+
+test "An unknown account is not blocked"
+  let x = new BusinessAccount.Id
+  when
+    [x].Block(reason: "Unpaid").as(admin)
+  then
+    error(notFound())
+
+test "A blocked account is not blocked again"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].Block(reason: "Unpaid invoices").as(admin)
+  when
+    [acme].Block(reason: "Unpaid invoices").as(admin)
+  then
+    error(wrongState())
+
+test "An unknown invitation to an account is not revoked"
+  let x = new MemberInvitation.Id
+  when
+    [x].Revoke().as(admin)
+  then
+    error(notFound())
+
+test "A revoked invitation to an account is not revoked again"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Revoke().as(admin)
+  when
+    [invite1].Revoke().as(admin)
+  then
+    error(wrongState())
+
+let stGlobex = new BusinessAccount.Id
+let stInvite = new MemberInvitation.Id
+let stZoe = new Auth.User.Id
+
+test "An unknown account does not change"
+  when
+    [acme].Change(
+      accountName: "Acme",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+  then
+    error(notFound())
+
+test "A changed account has a name, an email, a credit and a discount up to half"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+  when
+    [acme].Change(accountName: " ", contactEmail: "acme", creditLimit: -1, accountDiscount: 60).as(admin)
+  then
+    error(nameRequired())
+    error(badEmail())
+    error(badCredit())
+    error(badDiscount())
+
+test "An account takes no negative discount"
+  when
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: -5,
+    ).as(admin)
+  then
+    error(badDiscount())
+
+test "An unknown account has no hours set"
+  when
+    [acme].SetHours(accountHours: []).as(admin)
+  then
+    error(notFound())
+
+test "An unknown account is not topped up"
+  when
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+  then
+    error(notFound())
+
+test "An unknown account has no details"
+  when
+    BusinessAccount.Details(accountId: acme).as(admin)
+  then
+    error(notFound())
+
+test "An unknown invitation to an account is not accepted"
+  when
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+  then
+    error(notFound())
+
+test "A member who does not manage the account invites nobody"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    [invite3].InviteMember(personName: "Ivy Lane", monthlyLimit: 0, asManager: false).as(henry)
+  then
+    error(notManager())
+
+test "A manager's invitation has a name and a limit"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    [invite3].InviteMember(personName: " ", monthlyLimit: -1, asManager: false).as(grace)
+  then
+    error(nameRequired())
+    error(badLimit())
+
+test "A member who does not manage the account sees no invitations"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    MemberInvitation.MyInvitations().as(henry)
+  then
+    error(notManager())
+
+test "A manager sees the account's invitations"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    MemberInvitation.MyInvitations().as(grace)
+  then
+    contains(invitationId: invite2, name: "Henry Ford")
+
+test "A member who does not manage the account sees no members"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    Member.Members().as(henry)
+  then
+    error(notManager())
+
+test "A manager sees the account's members"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    Member.Members().as(grace)
+  then
+    contains(name: "Henry Ford")
+
+test "The office sees an account's members"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+  when
+    Member.AccountMembers(accountId: acme).as(admin)
+  then
+    contains(name: "Grace Hall")
+
+test "A manager of another account does not remove a member"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [stGlobex].Open(
+      accountName: "Globex",
+      contactEmail: "billing@globex.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [stInvite].Invite(toAccount: stGlobex, personName: "Zoe Price", monthlyLimit: 0, asManager: true).as(admin)
+    [stInvite].Accept(memberPhone: "+15125550162").as(stZoe)
+  when
+    [henryMember].Remove().as(stZoe)
+  then
+    error(notManager())
+
+test "A manager of another account sets no member's limit"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [stGlobex].Open(
+      accountName: "Globex",
+      contactEmail: "billing@globex.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [stInvite].Invite(toAccount: stGlobex, personName: "Zoe Price", monthlyLimit: 0, asManager: true).as(admin)
+    [stInvite].Accept(memberPhone: "+15125550162").as(stZoe)
+  when
+    [henryMember].SetLimit(monthlyLimit: 10, asManager: false).as(stZoe)
+  then
+    error(notManager())
+
+test "A removed member is not removed again"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [henryMember].Remove().as(grace)
+  when
+    [henryMember].Remove().as(grace)
+  then
+    error(wrongState())
+
+test "A removed member has no limit set"
+  given
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [henryMember].Remove().as(grace)
+  when
+    [henryMember].SetLimit(monthlyLimit: 10, asManager: false).as(grace)
+  then
+    error(wrongState())

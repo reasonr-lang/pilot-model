@@ -52,17 +52,19 @@ aggregate Ride
     rideExtras set<Extra>?,
     pickupTime timestamp?,
   ) list<RideOption>
+    let fromText = pickupAddress ?? ""
     let fares = Ride.quotes(
-      pickupAddress: pickupAddress ?? "",
+      pickupAddress: fromText,
       dropoffAddress: dropoffAddress ?? "",
       rideExtras: rideExtras ?? [],
       at: pickupTime ?? now,
       business: false,
       percentOff: 0,
     )
+    # How soon a car comes, for a ride now from a pickup given
     let from list<Place> = []
-    if pickupTime == none && (pickupAddress ?? "").trim() != ""
-      from = places(text: pickupAddress ?? "")
+    if pickupTime == none && fromText.trim() != ""
+      from = places(text: fromText)
     let out list<RideOption> = []
     for c in classOptions()
       let fareOf decimal? = none
@@ -72,8 +74,9 @@ aggregate Ride
           fareOf = q.fare
           surgeOf = q.surge
       let minutes int? = none
-      if !from.isEmpty
-        let a = carsAway(classCode: c.code, atLat: from.first?.lat ?? 0.0, atLon: from.first?.lon ?? 0.0)
+      let at = from.first
+      if at != none
+        let a = carsAway(classCode: c.code, atLat: at.lat, atLon: at.lon)
         if a.found
           minutes = a.minutes
       out = out.with(RideOption(code: c.code, name: c.name, fare: fareOf, surge: surgeOf, minutes: minutes))
@@ -99,6 +102,10 @@ aggregate Ride
       let ended = (r.status == RideStatus.completed || r.status == RideStatus.cancelled) && !r.closed
       if under || due || ended
         return Ride.tripOf(rideId: r.id)
+    return Ride.noTrip(signedUp: riderTerms(riderId: me).known)
+
+  ## No ride to follow
+  query noTrip(signedUp bool) Trip
     return Trip(
       rideId: none,
       status: none,
@@ -119,39 +126,41 @@ aggregate Ride
       pickupAt: none,
       reason: "",
       alerts: false,
-      signedUp: riderTerms(riderId: me).known,
+      signedUp: signedUp,
     )
 
   ## A ride as its rider follows it: the car and how soon it comes
   query tripOf(rideId Ride.Id) Trip
     let r = [rideId]
-    let car = carOf(unit: r?.unit)
-    let at = carPoint(unit: r?.unit)
+    if r == none
+      return Ride.noTrip(signedUp: true)
+    let car = carOf(unit: r.unit)
+    let at = carPoint(unit: r.unit)
     let minutes int? = none
-    if at.found && (r?.status == RideStatus.assigned || r?.status == RideStatus.onBoard)
-      let to = r?.pickup ?? Place(label: "", lat: 0.0, lon: 0.0)
-      if r?.status == RideStatus.onBoard
-        to = r?.dropoff ?? to
+    if at.found && (r.status == RideStatus.assigned || r.status == RideStatus.onBoard)
+      let to = r.pickup
+      if r.status == RideStatus.onBoard
+        to = r.dropoff
       # By grid steps of resolution 9: about 300 m each at 30 km/h
       let steps = H3.distance(
         from: H3.cell(lat: at.lat, lon: at.lon, res: 9),
         to: H3.cell(lat: to.lat, lon: to.lon, res: 9),
       )
       minutes = max(1, 1 + (steps * 4 + 4) / 5)
-    let name = r?.classCode ?? ""
+    let name = r.classCode
     for c in classOptions()
       if c.code == name
         name = c.name
     return Trip(
       rideId: rideId,
-      status: r?.status,
-      pickup: r?.pickup ?? Place(label: "", lat: 0.0, lon: 0.0),
-      dropoff: r?.dropoff ?? Place(label: "", lat: 0.0, lon: 0.0),
+      status: r.status,
+      pickup: r.pickup,
+      dropoff: r.dropoff,
       className: name,
-      fare: r?.fare ?? 0,
-      payBy: r?.payBy ?? PayBy.cash,
-      payment: r?.payment ?? RidePayment.cash,
-      driver: r?.driver ?? "",
+      fare: r.fare,
+      payBy: r.payBy,
+      payment: r.payment,
+      driver: r.driver,
       car: car.name,
       plate: car.plate,
       carFound: at.found,
@@ -159,9 +168,9 @@ aggregate Ride
       carLon: at.lon,
       carHeading: at.heading,
       minutes: minutes,
-      pickupAt: r?.pickupAt,
-      reason: r?.reason ?? "",
-      alerts: alertsOn(rider: r?.customer).on,
+      pickupAt: r.pickupAt,
+      reason: r.reason,
+      alerts: alertsOn(rider: r.customer).on,
       signedUp: true,
     )
 

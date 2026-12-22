@@ -337,3 +337,24 @@ test "A signed-up rider's ride sheet starts with where to"
     Ride.MyTrip().as(trSophia)
   then
     matches(rideId: none, signedUp: true)
+
+test "Without addresses a rider sees the classes, with no fare and no car"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  when
+    Ride.RideOptions().as(trSophia)
+  then
+    contains(code: "economy", name: "Economy", fare: none, surge: 1, minutes: none)
+
+test "A ride for later has each class's fare and no car's minutes"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [comfort].Add(classCode: "comfort", className: "Comfort", inGroup: none, atPosition: 2).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [Pricing.RateCard.Id("comfort")].Set(baseFare: 5.00, perMile: 2.00, perMinute: 0.40, minimumFare: 12.00).as(admin)
+  when
+    Ride.RideOptions(pickupAddress: "Capitol", dropoffAddress: "Airport", pickupTime: now + 2h).as(trSophia)
+  then
+    contains(code: "economy", name: "Economy", fare: 27.96, minutes: none)
+    contains(code: "comfort", name: "Comfort", minutes: none)

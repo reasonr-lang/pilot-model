@@ -8,6 +8,7 @@
 
 @title("Fareline Office") @language(en) @platforms(web, desktop)
 app(Auth.User, Organization.Employee, admin, trainingAdmin) Office
+  TourProgress(progress: Training.Trainee.MyTours, done: done, skipped: skipped, finish: Training.Trainee.FinishTour)
   default(Organization.Base.Id, EntityPicker(search: Organization.Base.Find(text: text)))
   default(set<Organization.Role.Id>, EntityPicker(search: Role.Find(text: text)))
   default(Geo.Region.Id, EntityPicker(search: Region.Find(text: text)))

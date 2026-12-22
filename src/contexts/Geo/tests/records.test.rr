@@ -1,0 +1,114 @@
+# contexts/Geo/tests/records.test.rr
+# The regions and the cities: archived and restored — an unknown record,
+# one archived twice, one restored while in use — and changed without a
+# name or a known region.
+
+test "An unknown region is not archived"
+  let x = new Region.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown region is not restored"
+  let x = new Region.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived region is not archived again"
+  let x = new Region.Id
+  given
+    [x].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A region in use is not restored"
+  let x = new Region.Id
+  given
+    [x].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown city is not archived"
+  let x = new City.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown city is not restored"
+  let x = new City.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived city is not archived again"
+  let x = new City.Id
+  let r = new Region.Id
+  given
+    [r].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [x].Add(
+      cityCode: "austin",
+      cityName: "Austin",
+      inRegion: r,
+      cityCenter: GeoPoint(lat: 30.2672, lon: -97.7431),
+    ).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A city in use is not restored"
+  let x = new City.Id
+  let r = new Region.Id
+  given
+    [r].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [x].Add(
+      cityCode: "austin",
+      cityName: "Austin",
+      inRegion: r,
+      cityCenter: GeoPoint(lat: 30.2672, lon: -97.7431),
+    ).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "A changed city has a name and a known region"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+  when
+    [austin].Change(cityName: " ", inRegion: new Region.Id, cityCenter: austinCenter).as(admin)
+  then
+    error(nameRequired())
+    error(unknownRegion())
+
+test "An unknown city has no details"
+  when
+    City.Details(cityId: austin).as(admin)
+  then
+    error(notFound())
+
+test "An unknown region has no details"
+  when
+    Region.Details(regionId: texas).as(admin)
+  then
+    error(notFound())
+
+test "A changed region has a name"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+  when
+    [texas].Change(regionName: " ", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+  then
+    error(nameRequired())

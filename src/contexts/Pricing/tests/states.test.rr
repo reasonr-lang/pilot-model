@@ -1,0 +1,176 @@
+# contexts/Pricing/tests/states.test.rr
+# What the rates, the bands, the surcharges and the surges refuse, and the
+# extras each priced on its own.
+
+test "A rate card takes no negative baseFare"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].Set(baseFare: -3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  then
+    error(negativeRate())
+
+test "A rate card takes no negative perMinute"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: -0.30, minimumFare: 8.00).as(admin)
+  then
+    error(negativeRate())
+
+test "A rate card takes no negative minimumFare"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: -8.00).as(admin)
+  then
+    error(negativeRate())
+
+test "The extras of an unknown class are not set"
+  when
+    [RateCard.Id("limo")].SetExtras(childSeat: 5.00, booster: 3.00, pet: 4.00, luggage: 2.00).as(admin)
+  then
+    error(notFound())
+
+test "A booster costs nothing below zero"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].SetExtras(childSeat: 5.00, booster: -3.00, pet: 4.00, luggage: 2.00).as(admin)
+  then
+    error(negativeRate())
+
+test "A pet costs nothing below zero"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].SetExtras(childSeat: 5.00, booster: 3.00, pet: -4.00, luggage: 2.00).as(admin)
+  then
+    error(negativeRate())
+
+test "A luggage costs nothing below zero"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+  when
+    [economyRates].SetExtras(childSeat: 5.00, booster: 3.00, pet: 4.00, luggage: -2.00).as(admin)
+  then
+    error(negativeRate())
+
+test "A booster and luggage cost their prices"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [economyRates].SetExtras(childSeat: 5.00, booster: 3.00, pet: 4.00, luggage: 2.00).as(admin)
+  when
+    Booking.Ride.Quote(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      rideExtras: [Booking.Extra.booster, Booking.Extra.luggage],
+      pickupTime: saturday,
+    ).as(admin)
+  then
+    contains(vehicleClass: "economy", fare: 32.96)
+
+test "An unknown band does not change"
+  when
+    [airportBand].Change(bandName: "Airport", bandArea: airportArea, pickupFare: 6.00, dropoffFare: 4.00).as(admin)
+  then
+    error(notFound())
+
+test "A changed band has a name, an area and fares"
+  given
+    [airportBand].Add(bandName: "Airport", bandArea: airportArea, pickupFare: 6.00, dropoffFare: 4.00).as(admin)
+  when
+    [airportBand].Change(
+      bandName: " ",
+      bandArea: Area(lats: [30.15, 30.25], lons: [-97.72, -97.62, -97.62]),
+      pickupFare: 6.00,
+      dropoffFare: -4.00,
+    ).as(admin)
+  then
+    error(nameRequired())
+    error(badArea())
+    error(negativeFare())
+
+test "An unknown band has no details"
+  when
+    OutOfAreaBand.Details(bandId: airportBand).as(admin)
+  then
+    error(notFound())
+
+test "An unknown band has no cells"
+  when
+    OutOfAreaBand.Cells(bandId: airportBand).as(admin)
+  then
+    excludes(cell: H3.cell(lat: 30.2, lon: -97.67, res: 7))
+
+test "An unknown surcharge does not change"
+  when
+    [nightSurcharge].Change(
+      surchargeName: "Night",
+      surchargeAmount: 5.00,
+      forClasses: [],
+      surchargeHours: mondayNight,
+    ).as(admin)
+  then
+    error(notFound())
+
+test "A changed surcharge has a name and its hours"
+  given
+    [nightSurcharge].Add(
+      surchargeName: "Night",
+      surchargeAmount: 5.00,
+      forClasses: [],
+      surchargeHours: mondayNight,
+    ).as(admin)
+  when
+    [nightSurcharge].Change(surchargeName: "", surchargeAmount: 5.00, forClasses: [], surchargeHours: []).as(admin)
+  then
+    error(nameRequired())
+    error(hoursRequired())
+
+test "An unknown surcharge has no details"
+  when
+    Surcharge.Details(surchargeId: nightSurcharge).as(admin)
+  then
+    error(notFound())
+
+test "An unknown surge does not change"
+  when
+    [eveningPeak].Change(
+      surgeName: "Monday night",
+      surgeMultiplier: 1.5,
+      forClasses: [],
+      surgeHours: mondayNight,
+      forBusiness: false,
+    ).as(admin)
+  then
+    error(notFound())
+
+test "A changed surge multiplies by at most five"
+  given
+    [eveningPeak].Add(
+      surgeName: "Monday night",
+      surgeMultiplier: 1.5,
+      forClasses: [],
+      surgeHours: mondayNight,
+      forBusiness: false,
+    ).as(admin)
+  when
+    [eveningPeak].Change(
+      surgeName: "",
+      surgeMultiplier: 6,
+      forClasses: [],
+      surgeHours: [],
+      forBusiness: false,
+    ).as(admin)
+  then
+    error(nameRequired())
+    error(badMultiplier())
+    error(hoursRequired())
+
+test "An unknown surge has no details"
+  when
+    ScheduledSurge.Details(surgeId: eveningPeak).as(admin)
+  then
+    error(notFound())

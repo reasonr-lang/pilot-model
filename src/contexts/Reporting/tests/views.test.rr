@@ -1,0 +1,53 @@
+# contexts/Reporting/tests/views.test.rr
+# The reports before anything happened, by default periods and by given
+# ones.
+
+let vwPeriod = Period(from: date"2026-01-01", to: date"2040-12-31")
+
+test "Before any ride today's totals are nothing"
+  when
+    DayCount.Today().as(admin)
+  then
+    matches(booked: 0, completed: 0)
+
+test "No driver is new in a period with no drivers"
+  when
+    Driver.NewDrivers(fromDay: date"2026-01-01", toDay: date"2040-12-31").as(admin)
+  then
+    excludes(name: "Maria Lopez")
+
+test "The ride sheet of a period with no rides is empty"
+  when
+    RideReport.Rides(fromDay: date"2026-01-01", toDay: date"2040-12-31").as(admin)
+  then
+    excludes(classCode: "economy")
+
+test "The export of a period with no rides is empty"
+  when
+    RideLine.Export(period: vwPeriod).as(admin)
+  then
+    excludes(classCode: "economy")
+
+test "The export by default is of the last year"
+  when
+    RideLine.Export().as(admin)
+  then
+    excludes(classCode: "economy")
+
+test "The funnel of a period with no rides is empty"
+  when
+    RideLine.Funnel(period: vwPeriod).as(admin)
+  then
+    excludes(stage: "booked", rides: 1)
+
+test "The drivers' days of a period with no drivers are empty"
+  when
+    Driver.Days(period: vwPeriod).as(admin)
+  then
+    excludes(driverName: "Maria Lopez")
+
+test "The drivers' utilization of a period with no drivers is empty"
+  when
+    Driver.Utilization(period: vwPeriod).as(admin)
+  then
+    excludes(driverName: "Maria Lopez")

@@ -144,3 +144,10 @@ test "An employee without the permission may not open a base"
     [b1].Open(baseName: "North Lamar", baseCity: "austin", baseAddress: "").as(e1)
   then
     error(forbidden())
+
+test "An unknown base is not restored"
+  let x = new Base.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())

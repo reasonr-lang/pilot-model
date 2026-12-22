@@ -1,0 +1,146 @@
+# contexts/Organization/tests/states.test.rr
+# What the employees, the invitations and the bases refuse: a state a
+# record is not in, an unknown record, a base without a name or a known
+# city; a base placed at its address.
+
+test "An unknown employee is not reinstated"
+  let x = new Employee.Id
+  when
+    [x].Reinstate().as(admin)
+  then
+    error(notFound())
+
+test "An unknown invitation is not revoked"
+  let x = new Invitation.Id
+  when
+    [x].Revoke().as(admin)
+  then
+    error(notFound())
+
+test "A revoked invitation is not revoked again"
+  given
+    [i1].Invite(personName: "James Carter", withRoles: []).as(admin)
+    [i1].Revoke().as(admin)
+  when
+    [i1].Revoke().as(admin)
+  then
+    error(wrongState())
+
+test "A dismissed employee is given no roles"
+  given
+    [e1].Enroll(employeeName: "Maria Lopez", withRoles: []).as(admin)
+    [e1].Dismiss().as(admin)
+  when
+    [e1].AssignRoles(assigned: []).as(admin)
+  then
+    error(wrongState())
+
+test "A dismissed employee is not moved to a base"
+  given
+    [e1].Enroll(employeeName: "Maria Lopez", withRoles: []).as(admin)
+    [e1].Dismiss().as(admin)
+  when
+    [e1].MoveToBase(toBase: none).as(admin)
+  then
+    error(wrongState())
+
+test "A changed base needs a name and a known city"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(baseName: "North Lamar", baseCity: "austin", baseAddress: "").as(admin)
+  when
+    [b1].Change(baseName: " ", baseCity: "dallas", baseAddress: "").as(admin)
+  then
+    error(nameRequired())
+    error(unknownCity(code: "dallas"))
+
+test "A base does not move to an archived city"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [roundRock].Add(
+      cityCode: "round-rock",
+      cityName: "Round Rock",
+      inRegion: texas,
+      cityCenter: roundRockCenter,
+    ).as(admin)
+    [b1].Open(baseName: "North Lamar", baseCity: "austin", baseAddress: "").as(admin)
+    [roundRock].Archive().as(admin)
+  when
+    [b1].Change(baseName: "North Lamar", baseCity: "round-rock", baseAddress: "").as(admin)
+  then
+    error(cityArchived(code: "round-rock"))
+
+test "A changed base without a point is at its address's place"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(baseName: "North Lamar", baseCity: "austin", baseAddress: "").as(admin)
+  when
+    [b1].Change(baseName: "Capitol", baseCity: "austin", baseAddress: "Texas State Capitol").as(admin)
+  then
+    Base.Details(baseId: b1).as(admin).matches(basePoint: GeoPoint(lat: 30.2747, lon: -97.7404))
+
+test "An unknown employee is given no roles"
+  let x = new Employee.Id
+  when
+    [x].AssignRoles(assigned: []).as(admin)
+  then
+    error(notFound())
+
+test "An unknown employee is not moved"
+  let x = new Employee.Id
+  when
+    [x].MoveToBase(toBase: none).as(admin)
+  then
+    error(notFound())
+
+test "An unknown employee is not dismissed"
+  let x = new Employee.Id
+  when
+    [x].Dismiss().as(admin)
+  then
+    error(notFound())
+
+test "An employee clears their phone"
+  given
+    [office].Define(
+      roleName: "Office",
+      rolePermissions: [Employee.Me, Employee.UpdateContacts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Maria Lopez", withRoles: [office]).as(admin)
+    [e1].UpdateContacts(newEmail: "maria@fareline.test", newPhone: "+15125550123").as(e1)
+  when
+    [e1].UpdateContacts(newEmail: "maria@fareline.test", newPhone: none).as(e1)
+  then
+    Employee.Me().as(e1).matches(email: "maria@fareline.test", phone: none)
+
+test "A base's point is on the map"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+  when
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "",
+      basePoint: GeoPoint(lat: 95.0, lon: -97.7),
+    ).as(admin)
+  then
+    error(invalidArgument(path: "basePoint", rule: "check"))
+
+test "A base's longitude is on the map"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+  when
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "",
+      basePoint: GeoPoint(lat: 30.2, lon: -197.7),
+    ).as(admin)
+  then
+    error(invalidArgument(path: "basePoint", rule: "check"))

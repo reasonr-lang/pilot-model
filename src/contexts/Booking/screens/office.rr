@@ -45,6 +45,7 @@ screen Fares
 
 @title("Rides")
 screen Rides
+  @hint("Book a ride for a caller who phones the office")
   Toolbar
     Link(BookRide, label: "Book a ride")
   Table(Ride.Rides, live: true, tone: status, onOpen: RideCard)

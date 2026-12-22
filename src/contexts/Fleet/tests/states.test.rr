@@ -1,0 +1,153 @@
+# contexts/Fleet/tests/states.test.rr
+# What the fleet refuses: a vehicle reviewed twice, an unknown group,
+# class, vehicle or owner, a value out of its range.
+
+test "An unknown vehicle is not approved"
+  let x = new Vehicle.Id
+  when
+    [x].Approve().as(admin)
+  then
+    error(notFound())
+
+test "An unknown vehicle is not rejected"
+  let x = new Vehicle.Id
+  when
+    [x].Reject(reason: "Old").as(admin)
+  then
+    error(notFound())
+
+test "An approved vehicle is not approved again"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [car1].Approve().as(admin)
+  when
+    [car1].Approve().as(admin)
+  then
+    error(wrongState())
+
+test "An approved vehicle is not rejected"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [car1].Approve().as(admin)
+  when
+    [car1].Reject(reason: "Old").as(admin)
+  then
+    error(wrongState())
+
+test "A group needs a name"
+  when
+    [cars].Add(groupName: " ").as(admin)
+  then
+    error(nameRequired())
+
+test "An unknown group is not renamed"
+  when
+    [cars].Rename(groupName: "Cars").as(admin)
+  then
+    error(notFound())
+
+test "An unknown group has no details"
+  when
+    ClassGroup.Details(groupId: cars).as(admin)
+  then
+    error(notFound())
+
+test "A changed class needs a name"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+  when
+    [economy].Change(className: " ", inGroup: none, atPosition: 1).as(admin)
+  then
+    error(nameRequired())
+
+test "An unknown class accepts no rides"
+  when
+    [economy].Accept(accepted: []).as(admin)
+  then
+    error(notFound())
+
+test "An unknown class has no details"
+  when
+    VehicleClass.Details(classId: economy).as(admin)
+  then
+    error(notFound())
+
+test "A vehicle is made by 2100"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+  when
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2200,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+  then
+    error(badYear(year: 2200))
+
+test "A changed vehicle has a plate, a model and a color"
+  given
+    [economy].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [car1].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+  when
+    [car1].Change(
+      vehiclePlate: "A",
+      vehicleModel: " ",
+      vehicleColor: " ",
+      inClass: economy,
+      madeIn: 2022,
+      vehicleVin: "",
+      atBase: none,
+      vehiclePhotos: [],
+    ).as(admin)
+  then
+    error(badPlate(plate: "A"))
+    error(modelRequired())
+    error(colorRequired())
+
+test "An unknown vehicle has no owner set"
+  when
+    [car1].SetOwner(toOwner: none).as(admin)
+  then
+    error(notFound())
+
+test "An unknown vehicle has no details"
+  when
+    Vehicle.Details(vehicleId: car1).as(admin)
+  then
+    error(notFound())
+
+test "An unknown owner has no name and does not sign in"
+  when
+    Owner.Details(ownerId: kim).as(admin)
+  then
+    matches(ownerName: "", linked: false)

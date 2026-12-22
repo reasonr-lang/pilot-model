@@ -73,9 +73,6 @@ actor Employee
   @title("Give the employee the roles {assigned}")
   @mcp("Give the employee these roles instead of the ones they have")
   command(Employee, admin) AssignRoles(assigned set<Role.Id>)
-    if ![id]
-      notFound()
-      return
     checkRoles(withRoles: assigned)
     if hasErrors
       return
@@ -86,9 +83,6 @@ actor Employee
   @title("Move the employee to {toBase}")
   @mcp("Move the employee to a base, or to none")
   command(Employee, admin) MoveToBase(toBase Base.Id?)
-    if ![id]
-      notFound()
-      return
     checkBase(toBase: toBase)
     if hasErrors
       return
@@ -111,9 +105,6 @@ actor Employee
   @title("Dismiss the employee")
   @mcp("Dismiss the employee: they keep their record and lose every permission")
   command(Employee, admin) Dismiss()
-    if ![id]
-      notFound()
-      return
     dismissed(at: now)
 
   ## Take a dismissed employee back

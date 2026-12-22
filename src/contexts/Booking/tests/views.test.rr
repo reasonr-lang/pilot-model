@@ -1,0 +1,300 @@
+# contexts/Booking/tests/views.test.rr
+# What a booking form shows before anything is typed and once all is
+# given — the fares, the classes, the defaults, a point's address — to
+# riders, the office and an account's members; the promo codes and points
+# a booking refuses; the rides no one booked.
+
+let vwAcme = new Corporate.BusinessAccount.Id
+let vwInvite = new Corporate.MemberInvitation.Id
+let vwHenry = new Auth.User.Id
+
+test "A fare needs both addresses"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  when
+    Ride.Quote().as(admin)
+  then
+    excludes(vehicleClass: "economy")
+
+test "A fare is of the route, its extras and its time"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  when
+    Ride.Quote(pickupAddress: "Capitol", dropoffAddress: "Airport", rideExtras: [], pickupTime: now + 1h).as(admin)
+  then
+    contains(vehicleClass: "economy", fare: 27.96)
+
+test "A class without rates has no fare"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [comfort].Add(classCode: "comfort", className: "Comfort", inGroup: none, atPosition: 2).as(admin)
+  when
+    Ride.Quote(pickupAddress: "Capitol", dropoffAddress: "Airport").as(admin)
+  then
+    contains(vehicleClass: "economy")
+    excludes(vehicleClass: "comfort")
+
+test "Before anything is typed a rider sees every class"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+  when
+    Ride.ClassFares().as(sophia)
+  then
+    contains(code: "economy", label: "Economy")
+
+test "A rider finds a class by its name with its fare"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [comfort].Add(classCode: "comfort", className: "Comfort", inGroup: none, atPosition: 2).as(admin)
+  when
+    Ride.ClassFares(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      rideExtras: [],
+      pickupTime: now + 1h,
+      text: "eco",
+    ).as(sophia)
+  then
+    contains(code: "economy", label: "Economy · $27.96")
+    excludes(code: "comfort")
+
+test "Before anything is typed a member sees no work fares"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [vwAcme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 100.00,
+      accountDiscount: 10,
+    ).as(admin)
+    [vwInvite].Invite(toAccount: vwAcme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [vwInvite].Accept(memberPhone: "+15125550161").as(vwHenry)
+  when
+    Ride.WorkQuote().as(vwHenry)
+  then
+    excludes(vehicleClass: "economy")
+
+test "A member's work fare is of the route, its extras and its time"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [vwAcme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 100.00,
+      accountDiscount: 10,
+    ).as(admin)
+    [vwInvite].Invite(toAccount: vwAcme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [vwInvite].Accept(memberPhone: "+15125550161").as(vwHenry)
+  when
+    Ride.WorkQuote(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      rideExtras: [],
+      pickupTime: now + 1h,
+    ).as(vwHenry)
+  then
+    contains(vehicleClass: "economy", fare: 25.16)
+
+test "Before anything is typed a member sees every class"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [vwAcme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 100.00,
+      accountDiscount: 10,
+    ).as(admin)
+    [vwInvite].Invite(toAccount: vwAcme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [vwInvite].Accept(memberPhone: "+15125550161").as(vwHenry)
+  when
+    Ride.WorkClassFares().as(vwHenry)
+  then
+    contains(code: "economy", label: "Economy")
+
+test "A member finds a class by its name with the work fare"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [vwAcme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 100.00,
+      accountDiscount: 10,
+    ).as(admin)
+    [vwInvite].Invite(toAccount: vwAcme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [vwInvite].Accept(memberPhone: "+15125550161").as(vwHenry)
+  when
+    Ride.WorkClassFares(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      rideExtras: [],
+      pickupTime: now + 1h,
+      text: "Eco",
+    ).as(vwHenry)
+  then
+    contains(code: "economy", label: "Economy · $25.16")
+
+test "A point south of the map has no address"
+  when
+    Ride.PlaceAt(atLat: 25.0, atLon: -97.7431).as(trSophia)
+  then
+    excludes(label: "110 Congress Ave, Austin, TX")
+
+test "A point west of the map has no address"
+  when
+    Ride.PlaceAt(atLat: 30.2672, atLon: -101.0).as(trSophia)
+  then
+    excludes(label: "110 Congress Ave, Austin, TX")
+
+test "A point east of the map has no address"
+  when
+    Ride.PlaceAt(atLat: 30.2672, atLon: -95.0).as(trSophia)
+  then
+    excludes(label: "110 Congress Ave, Austin, TX")
+
+test "Without classes a rider's booking form starts with none"
+  given
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+  when
+    Ride.MyDefaults().as(sophia)
+  then
+    matches(vehicleClass: "", paidBy: cash)
+
+test "A promo code nobody issued is not valid"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+  when
+    [sophiaRide].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      promoCode: "NOPE",
+    ).as(sophia)
+  then
+    error(badPromo(reason: "The promo code is not valid"))
+
+test "A promo code is not valid before its first day"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+    [promotions].CreateCode(
+      code: "SOON",
+      percentOff: 0,
+      amountOff: 5.00,
+      validFrom: today.addDays(1),
+      validTo: today.addDays(30),
+      maxUses: 0,
+    ).as(admin)
+  when
+    [sophiaRide].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      promoCode: "SOON",
+    ).as(sophia)
+  then
+    error(badPromo(reason: "The promo code is not valid"))
+
+test "An archived promo code is not valid"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+    [promotions].CreateCode(
+      code: "GONE",
+      percentOff: 0,
+      amountOff: 5.00,
+      validFrom: today,
+      validTo: today.addDays(30),
+      maxUses: 0,
+    ).as(admin)
+    [Riders.PromoCode.Id("GONE")].Archive().as(admin)
+  when
+    [sophiaRide].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      promoCode: "GONE",
+    ).as(sophia)
+  then
+    error(badPromo(reason: "The promo code is not valid"))
+
+test "A promo code used up is refused to the next rider"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+    [mia].SignUp(riderName: "Mia Park", riderPhone: "+15125550141").as(mia)
+    [promotions].CreateCode(
+      code: "ONCE",
+      percentOff: 0,
+      amountOff: 5.00,
+      validFrom: today,
+      validTo: today.addDays(1),
+      maxUses: 1,
+    ).as(admin)
+    [sophiaRide].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      promoCode: "ONCE",
+    ).as(sophia)
+  when
+    [new Ride.Id].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      promoCode: "ONCE",
+    ).as(mia)
+  then
+    error(badPromo(reason: "The promo code is used up"))
+
+test "A booking spends no negative points"
+  given
+    [economyFleetClass].Add(classCode: "economy", className: "Economy", inGroup: none, atPosition: 1).as(admin)
+    [economyRates].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [sophia].SignUp(riderName: "Sophia Reed", riderPhone: "+15125550140").as(sophia)
+  when
+    [sophiaRide].Request(
+      pickupAddress: "Capitol",
+      dropoffAddress: "Airport",
+      vehicleClass: "economy",
+      paidBy: PayBy.cash,
+      usePoints: -1.00,
+    ).as(sophia)
+  then
+    error(notEnoughPoints(available: 0))
+
+test "The office sees no ride that is not booked"
+  when
+    Ride.Details(rideId: sophiaRide).as(admin)
+  then
+    error(notFound())
+
+test "A rider sees no ride that is not booked"
+  when
+    Ride.MyRide(rideId: sophiaRide).as(sophia)
+  then
+    error(notFound())
+
+test "A rider who never signed up has no saved places"
+  when
+    Riders.Rider.MyPlaces().as(mia)
+  then
+    excludes(name: "Home")

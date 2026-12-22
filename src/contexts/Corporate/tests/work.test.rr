@@ -1,0 +1,189 @@
+# contexts/Corporate/tests/work.test.rr
+# Who sees a work ride: its member, and the account's managers.
+
+test "A member sees no work ride that is not booked"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRide(rideId: new Booking.Ride.Id).as(henry)
+  then
+    error(notFound())
+
+test "A member sees where no unknown work ride is"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRideStatus(rideId: new Booking.Ride.Id).as(henry)
+  then
+    error(notFound())
+
+test "A member sees where their work ride is"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRideStatus(rideId: workRide).as(henry)
+  then
+    matches(status: Booking.RideStatus.booked, fare: 27.96)
+
+test "A member does not see another member's work ride"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRide(rideId: workRide).as(grace)
+  then
+    error(notFound())
+
+test "A member does not see where another member's work ride is"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRideStatus(rideId: workRide).as(grace)
+  then
+    error(notFound())
+
+test "A manager sees a member's work ride"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRide(rideId: workRide).as(grace)
+  then
+    matches(riderName: "Henry Ford")
+
+test "A manager sees where a member's work ride is"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRideStatus(rideId: workRide).as(grace)
+  then
+    matches(status: Booking.RideStatus.booked)
+
+test "A manager sees the account's work rides"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: true).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRides().as(grace)
+  then
+    contains(rideId: workRide, riderName: "Henry Ford")
+
+test "A member sees only their own work rides"
+  given
+    [Pricing.RateCard.Id("economy")].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [acme].Open(
+      accountName: "Acme Corp",
+      contactEmail: "billing@acme.example",
+      creditLimit: 0,
+      accountDiscount: 0,
+    ).as(admin)
+    [acme].TopUp(amount: 100.00, note: "Invoice 17").as(admin)
+    [invite1].Invite(toAccount: acme, personName: "Grace Hall", monthlyLimit: 0, asManager: false).as(admin)
+    [invite1].Accept(memberPhone: "+15125550160").as(grace)
+    [invite2].Invite(toAccount: acme, personName: "Henry Ford", monthlyLimit: 0, asManager: false).as(admin)
+    [invite2].Accept(memberPhone: "+15125550161").as(henry)
+    [workRide].RequestForWork(pickupAddress: "Capitol", dropoffAddress: "Airport", vehicleClass: "economy").as(henry)
+  when
+    Booking.Ride.WorkRides().as(grace)
+  then
+    excludes(rideId: workRide)
+
+test "Someone who is not a member has no work rides"
+  let stranger = new Auth.User.Id
+  when
+    Booking.Ride.WorkRides().as(stranger)
+  then
+    excludes(rideId: workRide)

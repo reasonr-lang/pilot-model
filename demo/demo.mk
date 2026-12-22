@@ -277,6 +277,13 @@ demo-suggest: ## 0054 K4: demo values that look personal but are not marked
 demo-profile: ## 0055 G0: a CPU profile of the tests, the interpreter's share
 	$(STEP) profile
 
+# Plan 0059: tours and hints.
+.PHONY: demo-tours
+
+demo-tours: ## 0059 R1–R7: the apps' tours, one drafted from a lesson, a training tenant for a tour that acts
+	$(base)
+	$(STEP) tours
+
 # Plan 0056: the framework's flags.
 .PHONY: demo-flags demo-flag-move demo-build-flags demo-api-diff
 
@@ -305,7 +312,7 @@ DEMOS := demo-up demo-metrics demo-slo demo-switches demo-traces demo-monitoring
 	demo-journal demo-replay demo-correct demo-operator demo-map demo-usage demo-scenarios \
 	demo-program demo-stress demo-bench demo-clickhouse \
 	demo-plurals demo-texts demo-themes demo-push \
-	demo-egress demo-suggest demo-profile \
+	demo-egress demo-suggest demo-profile demo-tours \
 	demo-flags demo-flag-move demo-build-flags demo-api-diff
 
 demo-all: $(DEMOS) ## every demo in turn (about 20 minutes; demo-outage apart)

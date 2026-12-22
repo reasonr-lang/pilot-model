@@ -3,9 +3,7 @@
 
 @title("Regions")
 screen Regions
-  Tabs
-    Regions(label: "Active")
-    ArchivedRegions(label: "Archived")
+  ArchiveTabs(Regions, archived: ArchivedRegions)
   Toolbar
     Edit(Region.Add, label: "Add a region")
       regionName
@@ -19,9 +17,7 @@ screen Regions
 
 @title("Archived regions")
 screen ArchivedRegions
-  Tabs
-    Regions(label: "Active")
-    ArchivedRegions(label: "Archived")
+  ArchiveTabs(Regions, archived: ArchivedRegions)
   Table(Region.Regions(showArchived: true), onOpen: RegionCard)
     Columns
       name
@@ -45,9 +41,7 @@ screen RegionCard(regionId Region.Id)
 
 @title("Cities")
 screen Cities
-  Tabs
-    Cities(label: "Active")
-    ArchivedCities(label: "Archived")
+  ArchiveTabs(Cities, archived: ArchivedCities)
   Toolbar
     Edit(City.Add, label: "Add a city")
       cityCode
@@ -62,9 +56,7 @@ screen Cities
 
 @title("Archived cities")
 screen ArchivedCities
-  Tabs
-    Cities(label: "Active")
-    ArchivedCities(label: "Archived")
+  ArchiveTabs(Cities, archived: ArchivedCities)
   Table(City.Cities(showArchived: true), onOpen: CityCard)
     Columns
       name

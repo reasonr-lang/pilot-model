@@ -108,6 +108,7 @@ texts de
   Dispatch.Unit.noSuchOffer "Das Angebot ist weg"
   Dispatch.Unit.notEnlisted "Sie stehen noch nicht auf der Dispositionsliste"
   Dispatch.Unit.offerArrived "Ihnen wird eine Fahrt angeboten: {seconds, plural, one {# Sekunde} other {# Sekunden}}, um sie anzunehmen"
+  Dispatch.Unit.onDutyAlready "Sie sind bereits im Dienst"
   Dispatch.Unit.wentAvailable "Im Dienst"
   Dispatch.Unit.wentOffline "Nach {minutes, plural, one {einer Minute} other {# Minuten}} außer Dienst"
   Dispatch.UnitRow.callSign "Rufzeichen"

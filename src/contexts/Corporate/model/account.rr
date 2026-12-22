@@ -325,20 +325,35 @@ aggregate BusinessAccount
   query(Staff, admin) History(accountId BusinessAccount.Id, pageReq PageRequest) page<AccountEvent>
     return history(accountId, pageReq)
 
+  ## An account there is: Details and MyAccount ask for one only
   query detailsOf(accountId BusinessAccount.Id) AccountDetails
     let a = [accountId]
+    if a == none
+      return AccountDetails(
+        accountId: accountId,
+        accountName: "",
+        contactEmail: "",
+        balance: 0,
+        creditLimit: 0,
+        accountDiscount: 0,
+        accountHours: [],
+        members: 0,
+        status: AccountStatus.active,
+        blockReason: "",
+        openedAt: timestamp"2026-01-01T00:00:00Z",
+      )
     return AccountDetails(
       accountId: accountId,
-      accountName: a?.name ?? "",
-      contactEmail: a?.email ?? "",
-      balance: a?.balance ?? 0,
-      creditLimit: a?.credit ?? 0,
-      accountDiscount: a?.discount ?? 0,
-      accountHours: a?.hours ?? [],
-      members: a?.members ?? 0,
-      status: a?.status ?? AccountStatus.active,
-      blockReason: a?.blockReason ?? "",
-      openedAt: a?.openedAt ?? timestamp"2026-01-01T00:00:00Z",
+      accountName: a.name,
+      contactEmail: a.email,
+      balance: a.balance,
+      creditLimit: a.credit,
+      accountDiscount: a.discount,
+      accountHours: a.hours,
+      members: a.members,
+      status: a.status,
+      blockReason: a.blockReason,
+      openedAt: a.openedAt,
     )
 
   query termsOf(accountId BusinessAccount.Id?) AccountTerms

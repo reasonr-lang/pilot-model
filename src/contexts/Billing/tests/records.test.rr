@@ -1,0 +1,69 @@
+# contexts/Billing/tests/records.test.rr
+# Archiving and restoring the context's records: an unknown record, one
+# archived twice, one restored while in use.
+
+test "An unknown ledger category is not archived"
+  let x = new LedgerCategory.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown ledger category is not restored"
+  let x = new LedgerCategory.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived ledger category is not archived again"
+  let x = new LedgerCategory.Id
+  given
+    [x].Add(categoryName: "Fine", debits: true).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A ledger category in use is not restored"
+  let x = new LedgerCategory.Id
+  given
+    [x].Add(categoryName: "Fine", debits: true).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown work pass is not archived"
+  let x = new PassOffer.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown work pass is not restored"
+  let x = new PassOffer.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived work pass is not archived again"
+  let x = new PassOffer.Id
+  given
+    [x].Add(offerName: "Day pass", offerHours: 12, offerPrice: 15.00, offerPercent: 5.00).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A work pass in use is not restored"
+  let x = new PassOffer.Id
+  given
+    [x].Add(offerName: "Day pass", offerHours: 12, offerPrice: 15.00, offerPercent: 5.00).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())

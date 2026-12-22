@@ -1,0 +1,281 @@
+# contexts/Drivers/tests/states.test.rr
+# What a driver's application refuses out of its state or without its
+# documents, the review of a renewed document, and a forgotten applicant.
+
+test "An unknown driver is not moved to a base"
+  let x = new Driver.Id
+  when
+    [x].MoveToBase(atBase: new Base.Id).as(admin)
+  then
+    error(notFound())
+
+test "An unknown driver is not suspended"
+  let x = new Driver.Id
+  when
+    [x].Suspend(reason: "Late").as(admin)
+  then
+    error(notFound())
+
+test "An unknown driver is not reinstated"
+  let x = new Driver.Id
+  when
+    [x].Reinstate().as(admin)
+  then
+    error(notFound())
+
+test "An unknown driver is not deactivated"
+  let x = new Driver.Id
+  when
+    [x].Deactivate(reason: "Left", forGood: false).as(admin)
+  then
+    error(notFound())
+
+test "An unknown driver is not reactivated"
+  let x = new Driver.Id
+  when
+    [x].Reactivate().as(admin)
+  then
+    error(notFound())
+
+test "A rejected application accepts no license"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].AcceptLicense().as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application rejects no license"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].RejectLicense(reason: "Blurred").as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application accepts no ID"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].AcceptIdDocument().as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application rejects no ID"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].RejectIdDocument(reason: "Blurred").as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application is not approved"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application is not rejected again"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].Reject(reason: "No").as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application takes no vehicle"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].AttachVehicle(vehicleId: Vehicle.Id(car1)).as(admin)
+  then
+    error(wrongState())
+
+test "A rejected application has no vehicle to detach"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].Reject(reason: "No licence").as(admin)
+  when
+    [d1].DetachVehicle().as(admin)
+  then
+    error(wrongState())
+
+test "An unknown application is not rejected"
+  let x = new Driver.Id
+  when
+    [x].Reject(reason: "No").as(admin)
+  then
+    error(notFound())
+
+test "A forgotten applicant is on the list without a name"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [Auth.User.Id(d1)].Deleted().as(identity)
+  when
+    Driver.Drivers().as(admin)
+  then
+    contains(driverId: d1, name: "")
+
+test "An application with a rejected license is not approved"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+    [d1].RejectLicense(reason: "Blurred").as(admin)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+  when
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+  then
+    error(documentsMissing())
+
+test "An application with a rejected ID is not approved"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+    [d1].RejectIdDocument(reason: "Blurred").as(admin)
+  when
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+  then
+    error(documentsMissing())
+
+test "An ID not sent is not rejected"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+  when
+    [d1].RejectIdDocument(reason: "Blurred").as(admin)
+  then
+    error(nothingToReview())
+
+test "A rejection of an ID says why"
+  given
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+  when
+    [d1].RejectIdDocument(reason: " ").as(admin)
+  then
+    error(reasonRequired())
+
+test "An approved driver's new license is rejected, and they keep driving"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [d1].SubmitLicense(
+      licenseNumber: "TX7654321",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+  when
+    [d1].RejectLicense(reason: "Expired").as(admin)
+  then
+    Driver.Details(driverId: d1).as(admin).matches(licenseReview: rejected, status: approved)
+
+test "An approved driver's new ID is rejected, and they keep driving"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [d1].SubmitIdDocument(
+      idKind: IdKind.stateId,
+      idNumber: "S1111111",
+      idExpires: date"2035-06-30",
+      idPhoto: idPhoto,
+    ).as(d1)
+  when
+    [d1].RejectIdDocument(reason: "Expired").as(admin)
+  then
+    Driver.Details(driverId: d1).as(admin).matches(idReview: rejected, status: approved)
+
+test "An approved driver's new ID is accepted"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [d1].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(d1)
+    [d1].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(d1)
+    [d1].SubmitIdDocument(idKind: IdKind.stateId, idNumber: "S7654321", idExpires: expires, idPhoto: idPhoto).as(d1)
+    [d1].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [d1].SubmitIdDocument(
+      idKind: IdKind.stateId,
+      idNumber: "S1111111",
+      idExpires: date"2035-06-30",
+      idPhoto: idPhoto,
+    ).as(d1)
+  when
+    [d1].AcceptIdDocument().as(admin)
+  then
+    Driver.Details(driverId: d1).as(admin).matches(idReview: accepted, status: approved)

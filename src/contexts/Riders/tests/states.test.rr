@@ -1,0 +1,157 @@
+# contexts/Riders/tests/states.test.rr
+# What the riders, the promo codes and the vouchers refuse: a state a
+# record is not in, a discount out of its range, a voucher full, archived
+# or never issued; a forgotten rider.
+
+test "An unknown rider is not unblocked"
+  let x = new Rider.Id
+  when
+    [x].Unblock().as(admin)
+  then
+    error(notFound())
+
+test "A promo code is a percentage or an amount, not both"
+  when
+    [promotions].CreateCode(
+      code: "BOTH",
+      percentOff: 10,
+      amountOff: 5,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+  then
+    error(badDiscount())
+
+test "A promo code takes at most all of the fare"
+  when
+    [promotions].CreateCode(
+      code: "ALL",
+      percentOff: 120,
+      amountOff: 0,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+  then
+    error(badDiscount())
+
+test "A promo code takes no negative amount"
+  when
+    [promotions].CreateCode(
+      code: "MINUS",
+      percentOff: 10,
+      amountOff: -5,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+  then
+    error(badDiscount())
+
+test "A negative percentage is no promo code"
+  when
+    [promotions].CreateCode(
+      code: "MINUS",
+      percentOff: -10,
+      amountOff: 0,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+  then
+    error(badDiscount())
+
+test "Vouchers are issued by the promotions only"
+  when
+    [Promotions.Id("other")].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+  then
+    error(notThePromotions())
+
+test "A voucher takes at most half of the fare"
+  when
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 60, maxRiders: 2).as(admin)
+  then
+    error(badDiscount())
+
+test "An unknown voucher is not changed"
+  when
+    [Voucher.Id("NONE")].Change(discount: 10, maxRiders: 2).as(admin)
+  then
+    error(notFound())
+
+test "A voucher changes within its limits"
+  given
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+  when
+    [gold].Change(discount: 60, maxRiders: 0).as(admin)
+  then
+    error(badDiscount())
+    error(badLimit())
+
+test "A voucher keeps room for its riders"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+    [noah].SignUp(riderName: "Noah Brown", riderPhone: "+15125550124").as(noah)
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+    [emma].UseVoucher(voucherNumber: "GOLD10").as(emma)
+    [noah].UseVoucher(voucherNumber: "GOLD10").as(noah)
+  when
+    [gold].Change(discount: 0, maxRiders: 1).as(admin)
+  then
+    error(badDiscount())
+    error(badLimit())
+
+test "A voucher is used after signing up"
+  given
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+  when
+    [emma].UseVoucher(voucherNumber: "GOLD10").as(emma)
+  then
+    error(notSignedUp())
+
+test "A voucher used again changes nothing"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 1).as(admin)
+    [emma].UseVoucher(voucherNumber: "GOLD10").as(emma)
+  when
+    [emma].UseVoucher(voucherNumber: "gold10").as(emma)
+  then
+    Voucher.Vouchers().as(admin).contains(number: "GOLD10", riderCount: 1)
+
+test "A forgotten rider is on the list without a name"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+    [Auth.User.Id(emma)].Deleted().as(identity)
+  when
+    Rider.Riders().as(admin)
+  then
+    contains(riderId: emma, name: "", phone: "")
+
+test "A forgotten rider is found by no phone"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+    [Auth.User.Id(emma)].Deleted().as(identity)
+  when
+    Rider.ByPhone(riderPhone: "+15125550123").as(admin)
+  then
+    excludes(riderId: emma)
+
+test "An archived voucher is not used"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+    [gold].Archive().as(admin)
+  when
+    [emma].UseVoucher(voucherNumber: "GOLD10").as(emma)
+  then
+    error(unknownVoucher())
+
+test "A voucher nobody issued is not used"
+  given
+    [emma].SignUp(riderName: "Emma Wilson", riderPhone: "+15125550123").as(emma)
+  when
+    [emma].UseVoucher(voucherNumber: "NONE").as(emma)
+  then
+    error(unknownVoucher())

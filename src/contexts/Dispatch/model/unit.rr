@@ -45,10 +45,6 @@ value UnitsAway
   found bool
   minutes int
 
-## A unit's job now or the one it has yet to confirm, none without one
-value UnitJob
-  jobId Job.Id?
-
 ## A unit's call sign and name; found is false for no unit
 value UnitLabel
   found bool
@@ -165,13 +161,17 @@ actor Unit
       return
     restored()
 
-  ## Go on duty: a dispatcher may assign the unit a job
-  @when(offline)
+  ## Go on duty: a dispatcher may assign the unit a job. No @when: a
+  ## driver not on the dispatch list yet has no unit, and hears so
+  ## (notEnlisted), not notFound; the screen shows the button off duty only
   @title("Go on duty")
   @mcp("Go on duty: a dispatcher may assign the unit a job")
   command(self) GoAvailable()
     if !enlisted
       notEnlisted()
+      return
+    if state != UnitState.offline
+      onDutyAlready()
       return
     if unfunded
       lowBalance()
@@ -329,6 +329,8 @@ actor Unit
 
   @title("You are not on the dispatch list yet")
   error notEnlisted
+  @title("You are on duty already")
+  error onDutyAlready
   @title("Your balance is below the limit: top it up to go on duty")
   error lowBalance
   ## A job offers only to the unit that has its offer, and a unit's offer
@@ -436,12 +438,6 @@ actor Unit
       callSign: u?.callSign ?? "",
       state: u?.state ?? UnitState.offline,
     )
-
-  ## The unit's job, for the call center: the one under way, else the one
-  ## assigned
-  query jobOfUnit(unitId Unit.Id) UnitJob
-    let u = [unitId]
-    return UnitJob(jobId: u?.job ?? u?.upcoming)
 
   ## The driver's shift
   @mcp("The driver's shift")

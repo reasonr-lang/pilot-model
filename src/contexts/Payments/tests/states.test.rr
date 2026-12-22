@@ -1,0 +1,30 @@
+# contexts/Payments/tests/states.test.rr
+# A payment no one made answers no command of its states.
+
+test "An unknown payment is not captured"
+  let x = new Payment.Id
+  when
+    [x].Captured(capturedAmount: 10).as(stripe)
+  then
+    error(notFound())
+
+test "An unknown payment does not fail to capture"
+  let x = new Payment.Id
+  when
+    [x].CaptureFailed(failReason: "declined").as(stripe)
+  then
+    error(notFound())
+
+test "An unknown payment is not retried"
+  let x = new Payment.Id
+  when
+    [x].RetryCapture().as(admin)
+  then
+    error(notFound())
+
+test "An unknown payment is not refunded"
+  let x = new Payment.Id
+  when
+    [x].Refunded(refundedAmount: 10).as(stripe)
+  then
+    error(notFound())

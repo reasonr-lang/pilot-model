@@ -1,0 +1,114 @@
+# contexts/Pricing/tests/records.test.rr
+# Archiving and restoring the context's records: an unknown record, one
+# archived twice, one restored while in use.
+
+test "An unknown out-of-area band is not archived"
+  let x = new OutOfAreaBand.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown out-of-area band is not restored"
+  let x = new OutOfAreaBand.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived out-of-area band is not archived again"
+  let x = new OutOfAreaBand.Id
+  given
+    [x].Add(bandName: "Airport", bandArea: airportArea, pickupFare: 6.00, dropoffFare: 4.00).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "An out-of-area band in use is not restored"
+  let x = new OutOfAreaBand.Id
+  given
+    [x].Add(bandName: "Airport", bandArea: airportArea, pickupFare: 6.00, dropoffFare: 4.00).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown surcharge is not archived"
+  let x = new Surcharge.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown surcharge is not restored"
+  let x = new Surcharge.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived surcharge is not archived again"
+  let x = new Surcharge.Id
+  given
+    [x].Add(surchargeName: "Night", surchargeAmount: 5.00, forClasses: [], surchargeHours: mondayNight).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A surcharge in use is not restored"
+  let x = new Surcharge.Id
+  given
+    [x].Add(surchargeName: "Night", surchargeAmount: 5.00, forClasses: [], surchargeHours: mondayNight).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown scheduled surge is not archived"
+  let x = new ScheduledSurge.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown scheduled surge is not restored"
+  let x = new ScheduledSurge.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived scheduled surge is not archived again"
+  let x = new ScheduledSurge.Id
+  given
+    [x].Add(
+      surgeName: "Monday night",
+      surgeMultiplier: 1.5,
+      forClasses: [],
+      surgeHours: mondayNight,
+      forBusiness: false,
+    ).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A scheduled surge in use is not restored"
+  let x = new ScheduledSurge.Id
+  given
+    [x].Add(
+      surgeName: "Monday night",
+      surgeMultiplier: 1.5,
+      forClasses: [],
+      surgeHours: mondayNight,
+      forBusiness: false,
+    ).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())

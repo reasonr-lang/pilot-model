@@ -795,3 +795,22 @@ test "Only the member's own work rides have a status"
     Booking.Ride.WorkRideStatus(rideId: workRide).as(henry)
   then
     error(notFound())
+
+test "Someone who is not a member has an empty membership"
+  let stranger = new Auth.User.Id
+  then
+    Member.Me().as(stranger).matches(
+      memberName: "",
+      memberPhone: "",
+      monthlyLimit: 0,
+      spent: 0,
+      left: 0,
+      manager: false,
+    )
+
+test "Someone who is not a member has no account to see"
+  let stranger = new Auth.User.Id
+  when
+    Member.MyAccount().as(stranger)
+  then
+    error(notManager())

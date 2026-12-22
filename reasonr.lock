@@ -1,4 +1,4 @@
 # Module versions and checksums (reasonr mod download). Do not edit by hand.
-github.com/tycheg/pilot-geo v0.7.11 h1:8d06041332830171853b69975e58425fcee5b363cfa5c30f6450c913c94cb464
-github.com/tycheg/reasonr-auth v0.7.11 h1:f8aa39788112140b4ad9f7105a788c3abc9fcb92ddc86c9b016e4783edff37c2
-github.com/tycheg/reasonr-training v0.7.11 h1:207440c0cfad8bd8048e1ab925cbe16cac80184c0bb0c3150087dbb5b4c5ae4d
+github.com/reasonr-lang/pilot-geo v0.7.11 h1:8d06041332830171853b69975e58425fcee5b363cfa5c30f6450c913c94cb464
+github.com/reasonr-lang/reasonr-auth v0.7.11 h1:f8aa39788112140b4ad9f7105a788c3abc9fcb92ddc86c9b016e4783edff37c2
+github.com/reasonr-lang/reasonr-training v0.7.11 h1:207440c0cfad8bd8048e1ab925cbe16cac80184c0bb0c3150087dbb5b4c5ae4d
