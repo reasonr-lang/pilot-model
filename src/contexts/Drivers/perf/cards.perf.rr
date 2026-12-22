@@ -1,0 +1,27 @@
+# contexts/Drivers/perf/cards.perf.rr
+# A load test of reads (compiler plan 0058, S4): the office opens the
+# drivers' cards over and over — each a read by identifier of a record no
+# one writes meanwhile, which the entity cache keeps.
+# reasonrd perf load --rate 50/s --duration 40s --ramp 2s --run cards
+
+let cardDriver1 = new Driver.Id
+let cardDriver2 = new Driver.Id
+let cardDriver3 = new Driver.Id
+let cardDriver4 = new Driver.Id
+let cardDriver5 = new Driver.Id
+
+test "The office opens the drivers' cards"
+  given
+    [cardDriver1].Apply(driverName: faker.name(), driverPhone: "+1512700001").as(cardDriver1)
+    [cardDriver2].Apply(driverName: faker.name(), driverPhone: "+1512700002").as(cardDriver2)
+    [cardDriver3].Apply(driverName: faker.name(), driverPhone: "+1512700003").as(cardDriver3)
+    [cardDriver4].Apply(driverName: faker.name(), driverPhone: "+1512700004").as(cardDriver4)
+    [cardDriver5].Apply(driverName: faker.name(), driverPhone: "+1512700005").as(cardDriver5)
+  when
+    Driver.Details(driverId: cardDriver1).as(admin)
+    Driver.Details(driverId: cardDriver2).as(admin)
+    Driver.Details(driverId: cardDriver3).as(admin)
+    Driver.Details(driverId: cardDriver4).as(admin)
+    Driver.Details(driverId: cardDriver5).as(admin)
+  then
+    stats.p95 < 50ms
