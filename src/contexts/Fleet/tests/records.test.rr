@@ -1,0 +1,122 @@
+# contexts/Fleet/tests/records.test.rr
+# Archiving and restoring the context's records: an unknown record, one
+# archived twice, one restored while in use.
+
+test "An unknown class group is not archived"
+  let x = new ClassGroup.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown class group is not restored"
+  let x = new ClassGroup.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived class group is not archived again"
+  let x = new ClassGroup.Id
+  given
+    [x].Add(groupName: "Cars").as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A class group in use is not restored"
+  let x = new ClassGroup.Id
+  given
+    [x].Add(groupName: "Cars").as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown vehicle class is not archived"
+  let x = new VehicleClass.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown vehicle class is not restored"
+  let x = new VehicleClass.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived vehicle class is not archived again"
+  let x = new VehicleClass.Id
+  given
+    [x].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A vehicle class in use is not restored"
+  let x = new VehicleClass.Id
+  given
+    [x].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown vehicle is not archived"
+  let x = new Vehicle.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown vehicle is not restored"
+  let x = new Vehicle.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived vehicle is not archived again"
+  let x = new Vehicle.Id
+  let c = new VehicleClass.Id
+  given
+    [c].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [x].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: c,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A vehicle in use is not restored"
+  let x = new Vehicle.Id
+  let c = new VehicleClass.Id
+  given
+    [c].Add(classCode: "economy", className: "Economy", atPosition: 1).as(admin)
+    [x].Add(
+      vehiclePlate: "ABC1234",
+      vehicleModel: "Toyota Camry",
+      vehicleColor: "white",
+      inClass: c,
+      madeIn: 2022,
+      vehicleVin: "",
+      vehiclePhotos: [],
+    ).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())

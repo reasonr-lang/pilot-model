@@ -1,0 +1,114 @@
+# contexts/Telephony/tests/records.test.rr
+# The lines and the queues: archived and restored — an unknown record, one
+# archived twice, one restored while in use — and changed.
+
+test "An unknown phone line is not archived"
+  let x = new PhoneLine.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown phone line is not restored"
+  let x = new PhoneLine.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived phone line is not archived again"
+  let x = new PhoneLine.Id
+  given
+    [x].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A phone line in use is not restored"
+  let x = new PhoneLine.Id
+  given
+    [x].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown call queue is not archived"
+  let x = new CallQueue.Id
+  when
+    [x].Archive().as(admin)
+  then
+    error(notFound())
+
+test "An unknown call queue is not restored"
+  let x = new CallQueue.Id
+  when
+    [x].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived call queue is not archived again"
+  let x = new CallQueue.Id
+  given
+    [x].Add(queueName: "Bookings", queueLines: [], takeDrivers: true).as(admin)
+    [x].Archive().as(admin)
+  when
+    [x].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A call queue in use is not restored"
+  let x = new CallQueue.Id
+  given
+    [x].Add(queueName: "Bookings", queueLines: [], takeDrivers: true).as(admin)
+  when
+    [x].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "An unknown queue does not change"
+  let x = new CallQueue.Id
+  when
+    [x].Change(queueName: "Bookings", queueLines: []).as(admin)
+  then
+    error(notFound())
+
+test "A changed queue has a name"
+  let x = new CallQueue.Id
+  given
+    [x].Add(queueName: "Bookings", queueLines: [], takeDrivers: true).as(admin)
+  when
+    [x].Change(queueName: " ", queueLines: []).as(admin)
+  then
+    error(nameRequired())
+
+test "A queue changes to take drivers and answer by itself"
+  let x = new CallQueue.Id
+  given
+    [x].Add(queueName: "Bookings", queueLines: [], takeDrivers: false).as(admin)
+  when
+    [x].Change(queueName: "Drivers", queueLines: [], takeDrivers: true, answerAutomatically: true).as(admin)
+  then
+    CallQueue.Details(queueId: x).as(admin).matches(queueName: "Drivers")
+
+test "A changed line has a name, a number and a greeting"
+  let x = new PhoneLine.Id
+  given
+    [x].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+  when
+    [x].Change(lineName: " ", lineNumber: "123", lineGreeting: " ").as(admin)
+  then
+    error(nameRequired())
+    error(badNumber())
+    error(greetingRequired())
+
+test "A line changes to call back"
+  let x = new PhoneLine.Id
+  given
+    [x].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+  when
+    [x].Change(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting, callsBack: true).as(admin)
+  then
+    PhoneLine.Details(lineId: x).as(admin).matches(lineName: "Austin")

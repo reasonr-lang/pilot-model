@@ -45,10 +45,6 @@ value UnitsAway
   found bool
   minutes int
 
-## A unit's job now or the one it has yet to confirm, none without one
-value UnitJob
-  jobId Job.Id?
-
 ## A unit's call sign and name; found is false for no unit
 value UnitLabel
   found bool
@@ -436,12 +432,6 @@ actor Unit
       callSign: u?.callSign ?? "",
       state: u?.state ?? UnitState.offline,
     )
-
-  ## The unit's job, for the call center: the one under way, else the one
-  ## assigned
-  query jobOfUnit(unitId Unit.Id) UnitJob
-    let u = [unitId]
-    return UnitJob(jobId: u?.job ?? u?.upcoming)
 
   ## The driver's shift
   @mcp("The driver's shift")

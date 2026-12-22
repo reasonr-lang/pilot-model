@@ -73,10 +73,6 @@ value WaitingJob
 value JobCell
   cell H3.Cell?
 
-## The unit a job has, none before one is assigned
-value JobUnit
-  unitId Unit.Id?
-
 ## An event of a job's history
 value JobEvent
   name string
@@ -666,11 +662,6 @@ aggregate Job
   query cellOf(jobId Job.Id?) JobCell
     let j = [jobId]
     return JobCell(cell: j?.near)
-
-  ## The unit assigned the job, for the call center to connect the rider
-  ## and the driver
-  query unitOfJob(jobId Job.Id) JobUnit
-    return JobUnit(unitId: [jobId]?.unit)
 
   ## The job as its unit's shift shows it; nothing for no job
   query brief(jobId Job.Id?) JobBrief

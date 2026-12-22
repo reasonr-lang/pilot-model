@@ -103,6 +103,9 @@ aggregate MemberInvitation
   @title("Revoke the invitation")
   @mcp("Withdraw the invitation")
   command(Staff, admin) Revoke()
+    if ![id]
+      notFound()
+      return
     revoked()
 
   ## Accept the invitation and join the account

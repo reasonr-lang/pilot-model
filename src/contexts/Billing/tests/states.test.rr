@@ -1,0 +1,408 @@
+# contexts/Billing/tests/states.test.rr
+# What the desk, the ledger's categories, the work passes and the terms
+# refuse, and what they show before anything is set.
+
+test "A desk takes cash only in a category that credits"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+  when
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 10.00, categoryId: blCashOut).as(e1)
+  then
+    error(wrongCategory())
+
+test "A desk takes cash only in a known category"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+  when
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 10.00, categoryId: new LedgerCategory.Id).as(e1)
+  then
+    error(wrongCategory())
+
+test "A desk pays out an amount in a category that debits"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+  when
+    [CashDesk.Id(b1)].Payout(driverId: blAccount, amount: 0, categoryId: blCashIn).as(e1)
+  then
+    error(wrongAmount(amount: 0))
+    error(wrongCategory())
+
+test "A desk pays out only in a known category"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 50.00, categoryId: blCashIn, note: "Shift cash").as(e1)
+  when
+    [CashDesk.Id(b1)].Payout(driverId: blAccount, amount: 10.00, categoryId: new LedgerCategory.Id).as(e1)
+  then
+    error(wrongCategory())
+
+test "A desk pays out with a note"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 50.00, categoryId: blCashIn, note: "Shift cash").as(e1)
+  when
+    [CashDesk.Id(b1)].Payout(driverId: blAccount, amount: 10.00, categoryId: blCashOut, note: "Tips").as(e1)
+  then
+    CashDesk.Details(deskId: CashDesk.Id(b1)).as(e1).matches(cash: 40.00)
+
+test "A desk hands over some cash"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 50.00, categoryId: blCashIn, note: "Shift cash").as(e1)
+  when
+    [CashDesk.Id(b1)].HandOver(amount: 0).as(e1)
+  then
+    error(notEnoughCash(onHand: 50.00))
+
+test "A desk hands its cash over without a note"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "8500 N Lamar Blvd",
+      basePoint: downtown,
+    ).as(admin)
+    [blTerms].SetCommission(classCode: "economy", percent: 20.00, minFare: 10.00).as(admin)
+    [blTerms].SetTerms(cardFeePercent: 3.00, limit: -50.00).as(admin)
+    [blEconomy].Set(baseFare: 3.00, perMile: 1.50, perMinute: 0.30, minimumFare: 8.00).as(admin)
+    [blMaria].Apply(driverName: "Maria Lopez", driverPhone: "+15125550101").as(blMaria)
+    [blMaria].SubmitLicense(
+      licenseNumber: "TX1234567",
+      licenseState: "TX",
+      licenseExpires: expires,
+      licensePhoto: licensePhoto,
+    ).as(blMaria)
+    [blMaria].SubmitIdDocument(
+      idKind: Drivers.IdKind.stateId,
+      idNumber: "S7654321",
+      idExpires: expires,
+      idPhoto: idPhoto,
+    ).as(blMaria)
+    [blMaria].Approve(withCallSign: "101", atBase: lamar).as(admin)
+    [blUnit].GoAvailable().as(blMaria)
+    [blCashIn].Add(categoryName: "Cash in", isCash: true, credits: true).as(admin)
+    [blCashOut].Add(categoryName: "Cash out", isCash: true, debits: true).as(admin)
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+    [blBonus].Add(categoryName: "Bonus", credits: true).as(admin)
+    [blCashier].Define(
+      roleName: "Cashier",
+      rolePermissions: [Billing.CashDeskWork, Billing.DriverAccounts],
+      roleScopes: [],
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: [blCashier]).as(admin)
+    [CashDesk.Id(b1)].Deposit(driverId: blAccount, amount: 50.00, categoryId: blCashIn, note: "Shift cash").as(e1)
+  when
+    [CashDesk.Id(b1)].HandOver(amount: 50.00).as(e1)
+  then
+    CashDesk.Details(deskId: CashDesk.Id(b1)).as(e1).matches(cash: 0)
+
+test "An unknown ledger category does not change"
+  when
+    [blFine].Change(categoryName: "Fine", debits: true).as(admin)
+  then
+    error(notFound())
+
+test "A changed ledger category has a name and a direction"
+  given
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+  when
+    [blFine].Change(categoryName: " ").as(admin)
+  then
+    error(nameRequired())
+    error(noDirection())
+
+test "A ledger category changes to credit as cash"
+  given
+    [blFine].Add(categoryName: "Fine", debits: true).as(admin)
+  when
+    [blFine].Change(categoryName: "Cash bonus", isCash: true, credits: true, debits: false).as(admin)
+  then
+    LedgerCategory.Details(categoryId: blFine).as(admin).matches(categoryName: "Cash bonus")
+
+test "An unknown ledger category has no details"
+  when
+    LedgerCategory.Details(categoryId: blFine).as(admin)
+  then
+    error(notFound())
+
+test "An unknown work pass does not change"
+  when
+    [blDayPass].Change(offerName: "Day pass", offerHours: 12, offerPrice: 15.00, offerPercent: 5.00).as(admin)
+  then
+    error(notFound())
+
+test "A changed work pass lasts up to a week at a share of the fare"
+  given
+    [blDayPass].Add(offerName: "Day pass", offerHours: 12, offerPrice: 15.00, offerPercent: 5.00).as(admin)
+  when
+    [blDayPass].Change(offerName: "Day pass", offerHours: 200, offerPrice: 15.00, offerPercent: 150.00).as(admin)
+  then
+    error(badHours(hours: 200))
+    error(badPercent(percent: 150.00))
+
+test "A work pass lasts at least an hour"
+  when
+    [blDayPass].Add(offerName: "Day pass", offerHours: 0, offerPrice: 15.00, offerPercent: -1.00).as(admin)
+  then
+    error(badHours(hours: 0))
+    error(badPercent(percent: -1.00))
+
+test "An unknown work pass has no details"
+  when
+    PassOffer.Details(offerId: blDayPass).as(admin)
+  then
+    error(notFound())
+
+test "A commission is a share of the fare"
+  when
+    [blTerms].SetCommission(classCode: "economy", percent: 150.00, minFare: 10.00).as(admin)
+  then
+    error(badPercent(percent: 150.00))
+
+test "A negative commission is no commission"
+  when
+    [blTerms].SetCommission(classCode: "economy", percent: -1.00, minFare: 10.00).as(admin)
+  then
+    error(badPercent(percent: -1.00))
+
+test "A card fee is a share of the payment"
+  when
+    [blTerms].SetTerms(cardFeePercent: 150.00, limit: 0).as(admin)
+  then
+    error(badPercent(percent: 150.00))
+
+test "A negative card fee is no fee"
+  when
+    [blTerms].SetTerms(cardFeePercent: -1.00, limit: 0).as(admin)
+  then
+    error(badPercent(percent: -1.00))
+
+test "Before the terms are set there is no fee and no commission"
+  when
+    Terms.Current().as(admin)
+  then
+    matches(cardFee: 0, balanceLimit: 0)
+
+test "Before the terms are set no class has a commission"
+  when
+    Terms.Commissions().as(admin)
+  then
+    excludes(classCode: "economy")
+
+test "A driver never approved has an empty account"
+  when
+    Account.Mine().as(blMaria)
+  then
+    matches(balance: 0)

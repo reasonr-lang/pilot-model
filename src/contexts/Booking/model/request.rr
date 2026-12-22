@@ -312,14 +312,11 @@ aggregate Ride
       return []
     let from = places(text: pickupAddress)
     let to = places(text: dropoffAddress)
-    if from.isEmpty || to.isEmpty
+    let a = from.first
+    let b = to.first
+    if a == none || b == none
       return []
-    let route = routeBetween(
-      fromLat: from.first?.lat ?? 0.0,
-      fromLon: from.first?.lon ?? 0.0,
-      toLat: to.first?.lat ?? 0.0,
-      toLon: to.first?.lon ?? 0.0,
-    )
+    let route = routeBetween(fromLat: a.lat, fromLon: a.lon, toLat: b.lat, toLon: b.lon)
     let out list<QuoteRow> = []
     for c in classOptions()
       let q = quoteOf(

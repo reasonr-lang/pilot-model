@@ -1,0 +1,75 @@
+# contexts/Riders/tests/records.test.rr
+# Archiving and restoring the context's records: an unknown record, one
+# archived twice, one restored while in use.
+
+test "A promo code never issued is not archived"
+  when
+    [PromoCode.Id("SPRING25")].Archive().as(admin)
+  then
+    error(notFound())
+
+test "A promo code never issued is not restored"
+  when
+    [PromoCode.Id("SPRING25")].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived promo code is not archived again"
+  given
+    [promotions].CreateCode(
+      code: "SPRING25",
+      percentOff: 25,
+      amountOff: 0,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+    [PromoCode.Id("SPRING25")].Archive().as(admin)
+  when
+    [PromoCode.Id("SPRING25")].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A promo code in use is not restored"
+  given
+    [promotions].CreateCode(
+      code: "SPRING25",
+      percentOff: 25,
+      amountOff: 0,
+      validFrom: date"2026-01-01",
+      validTo: date"2040-12-31",
+      maxUses: 0,
+    ).as(admin)
+  when
+    [PromoCode.Id("SPRING25")].Restore().as(admin)
+  then
+    error(notArchived())
+
+test "A voucher never issued is not archived"
+  when
+    [Voucher.Id("GOLD10")].Archive().as(admin)
+  then
+    error(notFound())
+
+test "A voucher never issued is not restored"
+  when
+    [Voucher.Id("GOLD10")].Restore().as(admin)
+  then
+    error(notFound())
+
+test "An archived voucher is not archived again"
+  given
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+    [Voucher.Id("GOLD10")].Archive().as(admin)
+  when
+    [Voucher.Id("GOLD10")].Archive().as(admin)
+  then
+    error(alreadyArchived())
+
+test "A voucher in use is not restored"
+  given
+    [promotions].IssueVoucher(voucherNumber: "GOLD10", discount: 10, maxRiders: 2).as(admin)
+  when
+    [Voucher.Id("GOLD10")].Restore().as(admin)
+  then
+    error(notArchived())

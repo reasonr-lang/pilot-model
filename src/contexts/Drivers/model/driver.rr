@@ -270,6 +270,9 @@ actor Driver
   @title("Reject the application: {reason}")
   @mcp("Reject the application, saying why")
   command(Staff, admin) Reject(reason string)
+    if ![id]
+      notFound()
+      return
     if reason.trim() == ""
       reasonRequired()
       return

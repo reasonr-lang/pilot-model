@@ -1,0 +1,292 @@
+# contexts/Telephony/tests/states.test.rr
+# What an agent's desk refuses out of its state — an agent with no shift
+# started answers, dials and moves no call, and a shift starts once — and
+# the PBX's events out of order.
+
+test "Off shift, an agent ends no shift it has not started"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].EndShift().as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent does not go available"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].GoAvailable().as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent does not go away"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].GoAway().as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent answers no call"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].Answer().as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent declines no call"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].Decline().as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent dials no number"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].Dial(number: emmaPhone).as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent calls no driver"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].CallDriver(driverId: Driver.Id(tMaria)).as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent sends no call to a queue"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].ToQueue(toQueue: none).as(e1)
+  then
+    error(wrongState())
+
+test "Off shift, an agent confirms no answer"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+  when
+    [ann].ConfirmAutoAnswer().as(e1)
+  then
+    error(wrongState())
+
+test "A shift starting does not start again"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [bookingsQueue].Add(
+      queueName: "Bookings",
+      queueLines: [LineRule(line: austinLine, bookings: true, riders: true)],
+      takeDrivers: true,
+    ).as(admin)
+    [e1].Enroll(employeeName: "Ann Baker", toBase: none, withRoles: []).as(admin)
+    [ann].Enlist(agentExtension: "1001", agentQueues: [bookingsQueue]).as(admin)
+    [ann].StartShift().as(e1)
+  when
+    [ann].StartShift().as(e1)
+  then
+    error(wrongState())
+
+test "An agent not talking transfers no call"
+  let x = new Agent.Id
+  when
+    [x].Transfer(toAgent: new Agent.Id).as(x)
+  then
+    error(wrongState())
+
+test "A softphone of an agent not starting does not fail"
+  let x = new Agent.Id
+  when
+    [x].SoftphoneFailed(cause: "busy").as(pbx)
+  then
+    error(wrongState())
+
+# The PBX's events out of order: a channel the model does not know, one
+# reported twice, one that hung up.
+
+test "An answer on a channel the model does not know is ignored"
+  when
+    [Channel.Id("conf-1")].Answered().as(pbx)
+  then
+    Call.Calls().as(admin).excludes(phone: strangerPhone)
+
+test "A channel the model does not know joins no conference"
+  when
+    [Channel.Id("conf-1")].Joined(room: "room-1", memberId: "7").as(pbx)
+  then
+    Call.Calls().as(admin).excludes(phone: strangerPhone)
+
+test "A hang-up of a channel the model does not know is ignored"
+  when
+    [Channel.Id("conf-1")].HungUp(busy: true).as(pbx)
+  then
+    Call.Calls().as(admin).excludes(phone: strangerPhone)
+
+test "A key on a channel the model does not know is ignored"
+  when
+    [Channel.Id("conf-1")].Dtmf(digit: "1", from: none).as(pbx)
+  then
+    Call.Calls().as(admin).excludes(phone: strangerPhone)
+
+test "An agent does not resume a channel of no call"
+  when
+    [Channel.Id("conf-1")].Resume().as(ann)
+  then
+    error(notInConversation())
+
+test "An agent does not hang up a channel of no call"
+  when
+    [Channel.Id("conf-1")].Drop().as(ann)
+  then
+    error(notInConversation())
+
+test "A call parked again is the same call"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+  when
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: incoming)
+
+test "A channel that hung up is not parked again"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].HungUp().as(pbx)
+  when
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: ended)
+
+test "A channel that hung up is not answered"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].HungUp().as(pbx)
+  when
+    [inbound].Answered().as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: ended)
+
+test "A channel that hung up presses no key"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].HungUp().as(pbx)
+  when
+    [inbound].Dtmf(digit: "1", from: strangerPhone).as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: ended)
+
+test "A channel that hung up joins no conference"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].HungUp().as(pbx)
+  when
+    [inbound].Joined(room: "room-1", memberId: "7").as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: ended)
+
+test "A channel hangs up once"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].HungUp().as(pbx)
+  when
+    [inbound].HungUp().as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: ended)
+
+test "A channel answered once is not answered again"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+    [inbound].Answered().as(pbx)
+  when
+    [inbound].Answered().as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: queued)
+
+test "A known channel is not opened again"
+  given
+    [austinLine].Add(lineName: "Austin", lineNumber: lineNumber, lineGreeting: greeting).as(admin)
+    [inbound].Parked(from: strangerPhone, to: lineNumber).as(pbx)
+  when
+    [inbound].Originated(callId: none, agentId: none).as(pbx)
+  then
+    Call.Calls().as(admin).contains(phone: strangerPhone, status: incoming)
+
+test "A call from a hidden number to an unknown number is a stranger's"
+  when
+    [inbound].Parked(from: none, to: "+15125550000").as(pbx)
+  then
+    Call.Calls().as(admin).contains(party: unknown)
