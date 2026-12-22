@@ -3,12 +3,12 @@
 # record is not in, an unknown record, a manager of another account, an
 # argument out of its range; what a manager and a member see.
 
-test "An account never blocked is not unblocked"
+test "An unknown account is not unblocked"
   let x = new BusinessAccount.Id
   when
     [x].Unblock().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
 test "An unknown account is not blocked"
   let x = new BusinessAccount.Id

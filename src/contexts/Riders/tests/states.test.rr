@@ -3,12 +3,12 @@
 # record is not in, a discount out of its range, a voucher full, archived
 # or never issued; a forgotten rider.
 
-test "A rider never blocked is not unblocked"
+test "An unknown rider is not unblocked"
   let x = new Rider.Id
   when
     [x].Unblock().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
 test "A promo code is a percentage or an amount, not both"
   when

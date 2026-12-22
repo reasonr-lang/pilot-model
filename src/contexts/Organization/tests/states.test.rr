@@ -3,12 +3,12 @@
 # record is not in, an unknown record, a base without a name or a known
 # city; a base placed at its address.
 
-test "An employee never dismissed is not reinstated"
+test "An unknown employee is not reinstated"
   let x = new Employee.Id
   when
     [x].Reinstate().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
 test "An unknown invitation is not revoked"
   let x = new Invitation.Id
@@ -116,3 +116,31 @@ test "An employee clears their phone"
     [e1].UpdateContacts(newEmail: "maria@fareline.test", newPhone: none).as(e1)
   then
     Employee.Me().as(e1).matches(email: "maria@fareline.test", phone: none)
+
+test "A base's point is on the map"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+  when
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "",
+      basePoint: GeoPoint(lat: 95.0, lon: -97.7),
+    ).as(admin)
+  then
+    error(invalidArgument(path: "basePoint", rule: "check"))
+
+test "A base's longitude is on the map"
+  given
+    [texas].Add(regionName: "Central Texas", regionCountry: "US", regionZone: zone"America/Chicago").as(admin)
+    [austin].Add(cityCode: "austin", cityName: "Austin", inRegion: texas, cityCenter: austinCenter).as(admin)
+  when
+    [b1].Open(
+      baseName: "North Lamar",
+      baseCity: "austin",
+      baseAddress: "",
+      basePoint: GeoPoint(lat: 30.2, lon: -197.7),
+    ).as(admin)
+  then
+    error(invalidArgument(path: "basePoint", rule: "check"))

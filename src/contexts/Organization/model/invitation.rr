@@ -60,9 +60,6 @@ aggregate Invitation
   @title("Revoke the invitation")
   @mcp("Withdraw the invitation")
   command(Employee, admin) Revoke()
-    if ![id]
-      notFound()
-      return
     revoked()
 
   ## Accept the invitation and join the staff

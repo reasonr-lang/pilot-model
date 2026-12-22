@@ -205,9 +205,6 @@ aggregate Vehicle(Archivable<Staff>)
   @title("Approve the vehicle")
   @mcp("The vehicle may take rides")
   command(Staff, admin) Approve()
-    if ![id]
-      notFound()
-      return
     approved()
 
   ## The vehicle may not take rides: the office says why
@@ -215,9 +212,6 @@ aggregate Vehicle(Archivable<Staff>)
   @title("Reject the vehicle: {reason}")
   @mcp("The vehicle may not take rides: the office says why")
   command(Staff, admin) Reject(reason string)
-    if ![id]
-      notFound()
-      return
     if reason.trim() == ""
       reasonRequired()
       return

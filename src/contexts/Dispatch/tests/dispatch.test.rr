@@ -59,7 +59,7 @@ test "A driver not approved does not go on duty"
   when
     [mariaUnit].GoAvailable().as(maria)
   then
-    error(notEnlisted())
+    error(notFound())
 
 test "Off duty, a unit is not offered to the dispatcher"
   given

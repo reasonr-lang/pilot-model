@@ -154,19 +154,19 @@ test "A shift starting does not start again"
   then
     error(wrongState())
 
-test "An agent not talking transfers no call"
+test "An unknown agent transfers no call"
   let x = new Agent.Id
   when
     [x].Transfer(toAgent: new Agent.Id).as(x)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A softphone of an agent not starting does not fail"
+test "The softphone of an unknown agent does not fail"
   let x = new Agent.Id
   when
     [x].SoftphoneFailed(cause: "busy").as(pbx)
   then
-    error(wrongState())
+    error(notFound())
 
 # The PBX's events out of order: a channel the model does not know, one
 # reported twice, one that hung up.

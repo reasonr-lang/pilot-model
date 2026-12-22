@@ -1,30 +1,30 @@
 # contexts/Payments/tests/states.test.rr
-# The commands of a state a payment is not in: wrongState.
+# A payment no one made answers no command of its states.
 
-test "A payment not capturing is not captured"
+test "An unknown payment is not captured"
   let x = new Payment.Id
   when
     [x].Captured(capturedAmount: 10).as(stripe)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A payment not capturing does not fail to capture"
+test "An unknown payment does not fail to capture"
   let x = new Payment.Id
   when
     [x].CaptureFailed(failReason: "declined").as(stripe)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A payment that did not fail is not retried"
+test "An unknown payment is not retried"
   let x = new Payment.Id
   when
     [x].RetryCapture().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A payment never captured is not refunded"
+test "An unknown payment is not refunded"
   let x = new Payment.Id
   when
     [x].Refunded(refundedAmount: 10).as(stripe)
   then
-    error(wrongState())
+    error(notFound())

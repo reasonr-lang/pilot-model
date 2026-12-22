@@ -2,40 +2,40 @@
 # What a driver's application refuses out of its state or without its
 # documents, the review of a renewed document, and a forgotten applicant.
 
-test "A driver never approved is not moved to a base"
+test "An unknown driver is not moved to a base"
   let x = new Driver.Id
   when
     [x].MoveToBase(atBase: new Base.Id).as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A driver never approved is not suspended"
+test "An unknown driver is not suspended"
   let x = new Driver.Id
   when
     [x].Suspend(reason: "Late").as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A driver never suspended is not reinstated"
+test "An unknown driver is not reinstated"
   let x = new Driver.Id
   when
     [x].Reinstate().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A driver never approved is not deactivated"
+test "An unknown driver is not deactivated"
   let x = new Driver.Id
   when
     [x].Deactivate(reason: "Left", forGood: false).as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
-test "A driver never deactivated is not reactivated"
+test "An unknown driver is not reactivated"
   let x = new Driver.Id
   when
     [x].Reactivate().as(admin)
   then
-    error(wrongState())
+    error(notFound())
 
 test "A rejected application accepts no license"
   given

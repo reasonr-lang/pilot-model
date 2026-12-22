@@ -163,9 +163,6 @@ aggregate BusinessAccount
   @title("Block the account: {reason}")
   @mcp("Stop the members' bookings, saying why")
   command(Staff, admin) Block(reason string)
-    if ![id]
-      notFound()
-      return
     if reason.trim() == ""
       reasonRequired()
       return
