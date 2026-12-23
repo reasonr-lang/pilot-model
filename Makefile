@@ -22,6 +22,19 @@ modules:
 tools:
 	go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@$(COMPILER)
 	go install github.com/reasonr-lang/reasonr-engine/cmd/reasonr-build@$(REASONR)
-	reasonr-build -f reasonrd.yaml -o "$$(go env GOPATH)/bin/reasonrd"
+	reasonr-build -f reasonrd.yaml -o "$${GOBIN:-$$(go env GOPATH)/bin}/reasonrd"
 
 include demo/demo.mk
+
+# The stages of continuous delivery (reasonr-release): commit — the fast
+# checks, no service, run before every commit by .githooks/pre-commit
+# (git config core.hooksPath .githooks) and first in a release, every
+# repository at once; acceptance — the slower checks, against the
+# services (REASONR_TEST_*), after it.
+.PHONY: commit acceptance
+commit: modules
+	reasonr fmt --check src
+	reasonr check
+	reasonrd test --driver memory $(TEST_ARGS) src
+acceptance: modules
+	reasonrd test --driver api $(TEST_ARGS) src
