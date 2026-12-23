@@ -25,3 +25,16 @@ tools:
 	reasonr-build -f reasonrd.yaml -o "$$(go env GOPATH)/bin/reasonrd"
 
 include demo/demo.mk
+
+# The stages of continuous delivery (reasonr-release): commit — the fast
+# checks, no service, run before every commit by .githooks/pre-commit
+# (git config core.hooksPath .githooks) and first in a release, every
+# repository at once; acceptance — the slower checks, against the
+# services (REASONR_TEST_*), after it.
+.PHONY: commit acceptance
+commit: modules
+	reasonr fmt --check src
+	reasonr check
+	reasonrd test --driver memory $(TEST_ARGS) src
+acceptance: modules
+	reasonrd test --driver api $(TEST_ARGS) src
