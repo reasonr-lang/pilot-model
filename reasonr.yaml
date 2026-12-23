@@ -4,7 +4,7 @@
 # images there).
 src: src
 platform:
-  image: fareline-engine:0.8.0
+  image: fareline-engine:0.8.1
 # Modules (RFC §23): authentication through Keycloak, system Auth; the
 # pilot's geometry, pilot-geo: the native modules Earth (distances and
 # bearings) and H3 (the grid for positions and nearby search), whose Go code
@@ -13,6 +13,6 @@ platform:
 # (reasonr-training, plan 0045 of reasonr-compiler): the courses of the
 # pilot's lessons, the trainees, their attempts.
 requires:
-  github.com/reasonr-lang/reasonr-auth: v0.8.0
-  github.com/reasonr-lang/pilot-geo: v0.8.0
-  github.com/reasonr-lang/reasonr-training: v0.8.0
+  github.com/reasonr-lang/reasonr-auth: v0.8.1
+  github.com/reasonr-lang/pilot-geo: v0.8.1
+  github.com/reasonr-lang/reasonr-training: v0.8.1

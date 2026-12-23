@@ -6,14 +6,14 @@
 stages: [test, deploy]
 
 include:
-  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/model@v0.8.0
+  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/model@v0.8.1
     inputs:
       deploy-repo: $CI_SERVER_URL/reasonr-lang/reasonr-deploy.git
-      deploy-ref: v0.8.0
-  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/promote@v0.8.0
+      deploy-ref: v0.8.1
+  - component: $CI_SERVER_FQDN/reasonr-lang/reasonr-deploy/promote@v0.8.1
     inputs:
       deploy-repo: $CI_SERVER_URL/reasonr-lang/reasonr-deploy.git
-      deploy-ref: v0.8.0
+      deploy-ref: v0.8.1
       platform: $CI_SERVER_URL/reasonr-lang/pilot-platform.git
       pin: MODEL
       auto-merge: true
